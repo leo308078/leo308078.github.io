@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="v2-version" content="a1f746697d" data-file="new-version.txt">
+<meta name="v2-version" content="6d374c5bfb" data-file="new-version.txt">
 <meta name="robots" content="noindex, nofollow">
 <meta name="book-version" content="f5ba4a9d69">
 <meta charset="utf-8">
@@ -157,14 +157,14 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;overscroll-beh
 html.kb .app{height:var(--kbH,100dvh);transform:translateY(var(--kbY,0px))}
 html.kb .tabs{display:none}
 /* 最上面一行：標題＋現在時間（當地｜台灣）；預覽時是一個小標籤＋「回到現在」 */
-.apphd{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:calc(5px + env(safe-area-inset-top)) 10px 5px;border-bottom:1.5px solid var(--rule)}
-.apphd .ah-t{flex:1 1 auto;min-width:0;font:900 16px/1.25 'Noto Sans TC',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.apphd .ah-c{flex:none;display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--mut);white-space:nowrap;line-height:1}
-.apphd .ah-c b{font:900 13.5px/1 Nunito,'Noto Sans TC',sans-serif;color:var(--ink)}
+.apphd{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:calc(3px + env(safe-area-inset-top)) 10px 3px;border-bottom:1.5px solid var(--rule)}
+.apphd .ah-t{flex:1 1 auto;min-width:0;font:900 15px/1.25 'Noto Sans TC',sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apphd .ah-c{flex:none;display:flex;align-items:center;gap:3px;font-size:11px;color:var(--mut);white-space:nowrap;line-height:1}
+.apphd .ah-c b{font:900 13px/1 Nunito,'Noto Sans TC',sans-serif;color:var(--ink)}
 .apphd .ah-c .sep{color:#cfc6b2;margin:0 1px}
 .apphd .ah-c.pv{background:#fff1c2;border:1.5px solid var(--line);border-radius:9px;padding:4px 6px 4px 3px}
 .apphd .ah-c.pv i{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#a0522d;border-radius:6px;padding:2px 5px;margin-right:2px}
-.apphd button{flex:none;min-height:32px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.apphd button{flex:none;min-height:28px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;white-space:nowrap}
 /* 頁首 */
 .hd{display:flex;align-items:flex-end;gap:10px;position:relative}
 .hd-l{flex:1;min-width:0}
@@ -353,18 +353,19 @@ details.sub p{margin:6px 0}
 /* 行程框往下捲 → 上面「行事曆」那塊（日期列、這天的標題、小按鈕）收成一行；捲回最上面再展開（2026-12-07）
    App 式之後整頁不會捲，收合時行程框直接變高；scroll anchoring 一樣關掉（不讓瀏覽器自己動框的 scrollTop） */
 html,body,#list{overflow-anchor:none}   /* 行程框也關：字型載入完卡片高 2px，Chrome 會自己把框的 scrollTop 326→324，被當成手指捲 */
-.calbar{display:none;align-items:center;gap:6px;padding:6px 8px 6px 12px;background:var(--yel);border-bottom:2px solid var(--line)}
+.calbar{display:none;flex:1 1 0;min-width:0;align-items:center;gap:4px}
 #cal.folded .calbar{display:flex}
 #cal.folded .calfold{display:none}
 #cal.folded:not(.more) #chips,#cal.folded:not(.more):not(.adj) #panel{display:none}
+#cal.folded.more #chips{flex-basis:100%;justify-content:flex-start}   /* 按 ⋯：小按鈕在下面一排回來 */
+#cal.folded #dtabs [data-v]{display:none}
+#cal.folded #dtabs button i{display:none}
 /* 調整模式收成一行時：小按鈕收起來，但「調整模式」說明（還原、完成）留著（App 式 12-07：小手機行程框才不會只剩一張卡） */
-#cal.folded.adj:not(.more) #panel{margin-top:8px}
-#cal.folded #chips{padding-top:8px}
-.calbar .cb-t{flex:1;min-width:0;display:flex;align-items:center;gap:0;font-weight:900;font-size:14.5px;line-height:1.3}
+.calbar .cb-t{flex:1;min-width:0;display:flex;align-items:center;gap:0;font-weight:900;font-size:13.5px;line-height:1.3;padding-left:2px}
 .calbar .cb-tt{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calbar .cb-t small{font-size:12px;font-weight:700;color:#6b5a2a}
+.calbar .cb-t small{font-size:11.5px;font-weight:700;color:#6b5a2a}
 .calbar .cb-t .bdg{flex:none;font-size:10.5px}
-.calbar button{flex:none;width:34px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:900;padding:0;color:var(--ink)}
+.calbar button{flex:none;width:31px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:900;padding:0;color:var(--ink)}
 .calbar button:disabled{opacity:.3}
 .calbar .cb-more.on{background:var(--ink);color:#fff}
 .calbar .cb-more.adjon{width:auto;padding:0 8px;font-size:12.5px;background:#a0522d;border-color:#a0522d;color:#fff}
@@ -570,27 +571,42 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 /* ── 攻略分頁（2026-12-07 Leo 學一個旅遊 App：上面大分類圖示卡＋城市膠囊＋搜尋固定，下面卡片在框裡捲；只有書有 D.gl 才出現） ── */
 .tabs button[hidden]{display:none}
 .gl-box{display:flex;flex-direction:column}
-.gl-hd{flex:none;padding:10px 10px 9px;border-bottom:2px solid var(--line);background-color:var(--card);background-size:cover;background-position:center 30%;background-repeat:no-repeat}
-.gl-tt{display:flex;align-items:baseline;gap:8px;padding:0 2px 8px;min-width:0}
-.gl-tt b{flex:none;font:900 21px/1.2 'Noto Sans TC',sans-serif;letter-spacing:.05em;text-shadow:0 0 6px #fffdf8,0 0 10px #fffdf8,0 1px 0 #fffdf8}
-.gl-tt span{margin-left:auto;min-width:0;font-size:11.5px;font-weight:800;color:#3d382f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,253,248,.85);border-radius:8px;padding:1px 7px}
-.gl-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.gl-cats button{border:2px solid var(--line);border-radius:14px;background:rgba(255,253,248,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.2}
-.gl-cats button i{font-style:normal;font-size:19px;line-height:1.2}
+.gl-hd{flex:none;padding:6px 8px;border-bottom:2px solid var(--line);background-color:var(--card);background-size:cover;background-position:center 30%;background-repeat:no-repeat}
+.gl-cats{display:flex;gap:5px}
+.gl-cats button{flex:1 1 0;min-width:0;height:34px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center;gap:2px;padding:0 2px;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1;white-space:nowrap}
+.gl-cats button i{font-style:normal;font-size:14px;line-height:1}
+.gl-cats button em{font-style:normal;font:800 10px/1 Nunito,sans-serif;color:var(--mut);margin-left:1px}
 .gl-cats button.on{background:var(--ink);color:#fff}
-.gl-cats.srch button.on{background:rgba(255,253,248,.84);color:var(--ink)}
-.gl-sch{display:flex;align-items:center;gap:6px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:rgba(255,253,248,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 5px 0 10px;height:38px;cursor:text}
-.gl-sch input{flex:1;min-width:0;border:0;background:none;font:500 14.5px 'Noto Sans TC',sans-serif;color:var(--ink);outline:none;height:100%;padding:0;-webkit-appearance:none;appearance:none}
+.gl-cats button.on em{color:#e9e1d0}
+.gl-cats.srch button.on{background:rgba(255,253,248,.92);color:var(--ink)}
+.gl-cats.srch button.on em{color:var(--mut)}
+.gl-row2{display:flex;align-items:center;gap:6px;margin-top:6px;min-height:30px}
+.gl-sbtn{flex:none;width:34px;height:30px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,253,248,.94);font-size:14px;padding:0;line-height:1}
+.gl-sch{display:none;flex:1 1 auto;min-width:0;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;background:#fff;padding:0 3px 0 10px;height:30px;cursor:text}
+.gl-hd.srch .gl-sch{display:flex}
+.gl-hd.srch .gl-pills,.gl-hd.srch .gl-sbtn{display:none}
+.gl-sch input{flex:1;min-width:0;border:0;background:none;font:500 16px 'Noto Sans TC',sans-serif;color:var(--ink);outline:none;height:100%;padding:0;-webkit-appearance:none;appearance:none}   /* 16px：iPhone 點輸入框才不會自己放大 */
 .gl-sch input::-webkit-search-cancel-button{display:none}
-.gl-sch input::placeholder{color:#8b8478}
-.gl-x{flex:none;border:0;background:#e9e1d0;border-radius:999px;width:26px;height:26px;font-size:12px;font-weight:900}
-.gl-x[hidden]{display:none}
-.gl-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -10px 0;padding:0 10px 1px;align-items:center;min-height:30px}
+.gl-sch input::placeholder{color:#8b8478;font-size:14px}
+.gl-x{flex:none;border:0;background:#e9e1d0;border-radius:999px;width:24px;height:24px;font-size:11px;font-weight:900;padding:0}
+.gl-pills{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 0 -8px;padding:0 0 1px 8px;align-items:center;min-height:30px}
 .gl-pills::-webkit-scrollbar{display:none}
 .gl-pills button{flex:none;border:1.5px solid var(--line);background:rgba(255,253,248,.94);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;line-height:1.3}
 .gl-pills button.on{background:var(--grn)}
 .gl-pills button em{font-style:normal;font-weight:700;color:var(--mut);margin-left:4px;font-size:11px}
-.gl-ns{font-size:12.5px;font-weight:800;color:#3d382f;background:rgba(255,253,248,.92);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.gl-list .gl-ns{font-size:12.5px;font-weight:800;color:#3d382f;padding:0 2px 8px}
+/* 往下捲收成一行：目前的分類＋城市＋⋯（點了展開）；回到最上面再展開 */
+.gl-fbar{display:none;align-items:center;gap:6px;min-height:30px;cursor:pointer}
+.gl-hd.folded .gl-fbar{display:flex}
+.gl-hd.folded .gl-cats,.gl-hd.folded .gl-row2{display:none}
+.gl-fbar .gf-c{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:3px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,253,248,.94);padding:0 10px;height:30px;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-fbar .gf-c.on{background:var(--ink);color:#fff}
+.gl-fbar .gf-c.ct{background:var(--grn)}
+.gl-fbar .gf-c i{font-style:normal;font-size:13px}
+.gl-fbar .gf-c em{font-style:normal;font:800 10.5px/1 Nunito,sans-serif;color:var(--mut);margin-left:2px}
+.gl-fbar .gf-c.on em{color:#e9e1d0}
+.gl-fbar .gf-m{flex:none;margin-left:auto;width:34px;height:30px;border:1.5px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+#glList{overflow-anchor:none}
 .gl-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px 22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg)}
 .gl-c{background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 10px 9px;margin-bottom:10px}
 .gl-ct{display:flex;align-items:flex-start;gap:4px}
@@ -642,27 +658,41 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 #cal>#dayView,#cal>#weekView,#cal>#mapcard{flex:1 1 auto;min-height:0}
 .gl-box{flex:1 1 auto;min-height:0;margin:0}
 .calbar .cb-t{cursor:pointer}
-/* 中間那塊上面的固定區壓矮（行事曆標題、日期列、這天、小按鈕、行程｜地圖）：手機一個畫面多看到一站 */
-#cal .box-h{padding:5px 10px 5px 12px}
-#cal .box-h .t{font-size:16px}
-#cal .box-h .s{display:inline;margin-left:6px}
-#cal .seg button{padding:5px 8px}
-#cal .strip-in{padding:2px 10px 5px}
-#cal .strip-in::before{top:40px}
-#cal .sd-ic{height:20px;font-size:16px;line-height:20px}
-#cal .sd-city{height:13px;line-height:13px}
-#cal .sd-dot{margin:2px 0 3px}
-#cal .sd-w{line-height:1.2}
-#cal .sd-d{padding:3px 6px;margin-top:1px}
-#cal .dh{padding:6px 12px 4px}
-#cal .dh-n{font-size:16px;line-height:1.3}
-#cal .dh-r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0}
-#cal .nav button{width:32px;height:32px}
-#cal .chips{gap:4px;padding:0 10px 7px}
-#cal .chipb{padding:4px 6px;font-size:12px}
-@media (max-width:389px){#cal .chips{gap:3px}#cal .chipb{font-size:11.5px}}   /* 375 寬（iPhone SE）五顆小按鈕也排得進一排 */
-#cal .dtabs{padding:1px 10px 8px}
-#cal .dtabs button{padding:6px 0;font-size:14px}
+/* 行程分頁上面那塊（2026-12-08 Leo：「上面佔太大空間了」）：原本 行事曆標題列＋日期列＋這天的標題＋小按鈕＋行程｜地圖 五條，
+   壓成 日期列＋控制列 兩條（390×844 上面 38% → 18%）。這天的標題＋路線放進行程框第一行（跟著捲走），收成一行時在控制列裡 */
+#cal .strip{border-bottom:1.5px dashed #d9d0bd}
+#cal .strip-in{padding:3px 8px 4px}
+#cal .strip-in::before{left:30px;right:30px;top:24px}
+#cal .sd{width:auto;min-width:46px;padding:0 2px}
+#cal .sd-top{height:14px;font-size:9.5px;line-height:14px;color:var(--mut);white-space:nowrap;font-weight:700}
+#cal .sd-top i{font-style:normal;font-size:11px;margin-right:1px}
+#cal .sd-dot{width:11px;height:11px;margin:2px 0}
+#cal .sd-wd{display:flex;align-items:center;gap:2px}
+#cal .sd-w{font-size:9.5px;line-height:1;letter-spacing:-.02em}   /* 一定寫「週一」：只寫「一」緊貼日期看起來像破折號「— 28」（12-08 截圖抓到） */
+#cal .sd-d{font-size:14px;padding:2px 4px;margin:0;min-width:24px}
+#cal .sd.adj .sd-d{box-shadow:inset 0 -2px 0 var(--red)}
+#cal .strip.vers .strip-in{padding:4px 10px;gap:6px}
+#cal .sd.sdv{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;font-size:12.5px}
+#cal .sd.sdv b{display:inline;margin:0;font-size:15px}
+#cal .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 8px;border-bottom:1.5px solid var(--rule)}
+#cal .dtabs{flex:none;display:flex;gap:0;padding:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+#cal .dtabs button{flex:none;border:0;border-left:1.5px solid var(--line);border-radius:0;background:#fff;padding:0 8px;height:30px;font-weight:900;font-size:13px;white-space:nowrap;line-height:1}
+#cal .dtabs button:first-child{border-left:0}
+#cal .dtabs button i{display:none}   /* 390 寬帶表情符號會把小按鈕擠到第二排（12-08 量過），只留字 */
+#cal .dtabs button.on{background:var(--grn)}
+#cal .dtabs button[data-dt="map"].on{background:var(--blue)}
+#cal .dtabs button[data-v].on{background:var(--yel)}
+#cal .chips{flex:1 1 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;padding:0;min-width:0}
+#cal .chipb{position:relative;flex:none;min-width:31px;height:30px;padding:0 5px;border-radius:9px;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+#cal .chipb sup{position:absolute;top:-4px;right:-5px;min-width:15px;height:15px;border-radius:8px;background:#5d574b;color:#fff;font:800 9.5px/15px Nunito,sans-serif;padding:0 3px;text-align:center}
+#cal .chipb.tx{font-size:12px;font-weight:800;padding:0 7px}
+#cal .chipb.on sup{background:var(--red)}
+@media (max-width:389px){#cal .dtabs button{padding:0 7px}#cal .chips{gap:3px}}   /* 375 寬（iPhone SE）也排得進一排 */
+/* 這天的標題＋路線：行程框第一行（用 header，不是 div：測試用 div:nth-of-type 數卡片） */
+.list .lhd{display:block;margin:-3px 0 8px;padding:0 2px 6px;border-bottom:1.5px dashed var(--rule)}
+.list .lhd .dh-n{font-weight:900;font-size:14.5px;line-height:1.35}
+.list .lhd .dh-n small{font-size:12px;color:var(--mut);font-weight:700;margin-left:4px}
+.list .lhd .dh-r{font-size:12px;color:var(--mut);line-height:1.4;margin-top:1px}
 /* 重點／照片／天氣／飯店：從下面拉出的面板（行程分頁本身不多一塊會捲的地方） */
 .dsh .sh-p{height:auto;max-height:78vh;max-height:78svh}
 #dsB{font-size:14px;line-height:1.65}
@@ -671,13 +701,30 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 #dsB li{margin:3px 0}
 #dsB .phs img{height:220px}
 /* 調整模式的說明框（行程框上方）：壓矮 */
-#cal .panel{margin:0 10px 8px;padding:6px 10px;font-size:12.5px;line-height:1.5}
+#cal .panel{margin:6px 10px 6px;padding:6px 10px;font-size:12.5px;line-height:1.5}
 #cal .panel .adjh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
 #cal .panel .adjh b{flex:1;font-size:13.5px}
 #cal .panel .adjh .pbtn{padding:4px 10px;font-size:12.5px}
 /* 地圖分頁：地圖 35%、分段清單一列壓矮 → 390 寬選一段後清單看得到 5 站（App 式之後地圖格子變矮了） */
 /* 資訊分頁最上面：這本書的封面（標題、城市、天數、倒數） */
-.ifcover{border:2.5px solid var(--line);border-radius:20px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.ifcover{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:7px 11px 8px;margin-bottom:10px}
+/* 12-08 壓矮：標題 19px、統計一行（數字＋字並排） */
+.ifcover .hd{align-items:center;gap:8px}
+.ifcover .kick{display:none}   /* 英文小字：天數、城市下面統計已經有，小手機上面才壓得到 30% 以內 */
+.ifcover h1{font-size:19px;margin:0;line-height:1.25}
+.ifcover .cities{font-size:11.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ifcover .hd-art{font-size:18px;padding-bottom:0}
+.ifcover .stats{margin-top:6px;border-width:1.5px;border-radius:11px}
+.ifcover .stat{padding:3px 2px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 2px}
+.ifcover .stat b{display:inline;font-size:15px}
+.ifcover .stat span{font-size:10.5px;white-space:nowrap}
+/* iPhone 不是從主畫面開的：提示加入主畫面（可以關、記住） */
+.a2hs{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:5px 5px 5px 9px;border:1.5px dashed #c9b98f;border-radius:12px;background:#fff8e3;font-size:12px;line-height:1.45;color:#5d4a1c}
+.a2hs[hidden]{display:none}
+.a2hs>span{flex:none;font-size:15px}
+.a2hs>div{flex:1;min-width:0}
+.a2hs b{font-weight:900}
+.a2hs button{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:#efe3c3;font-size:12px;font-weight:900;padding:0;color:#5d4a1c}
 </style>
 </head>
 <body>
@@ -686,21 +733,13 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
   <main class="appmain" id="appmain">
   <div class="tab on" id="tab-plan">
     <section class="box" id="cal">
-      <div class="calbar" id="calBar"><div class="cb-t" id="cbT" title="點這裡展開日期列"></div><button type="button" data-cb="prev" aria-label="前一天">‹</button><button type="button" data-cb="next" aria-label="後一天">›</button><button type="button" class="cb-more" data-cb="more" aria-label="重點、照片、天氣、飯店、行程有變">⋯</button></div>
-      <div class="calfold" id="calFold">
-      <div class="box-h">
-        <div><span class="t">行事曆</span><span class="s" id="calSub"></span></div>
-        <div class="seg"><button data-v="week">週行事曆</button><button data-v="day">單日時間軸</button></div>
+      <div class="calfold" id="calFold"><div class="strip" id="strip"><div class="strip-in" id="stripIn"></div></div></div>
+      <div class="ctl" id="ctl">
+        <div class="dtabs" id="dtabs"><button data-dt="list" class="on"><i>📋</i>行程</button><button data-dt="map"><i>🗺️</i>地圖</button><button data-v="week" title="一週攤開看"><i>📅</i>整週</button></div>
+        <div class="calbar" id="calBar"><div class="cb-t" id="cbT" title="點這裡展開日期列"></div><button type="button" data-cb="prev" aria-label="前一天">‹</button><button type="button" data-cb="next" aria-label="後一天">›</button><button type="button" class="cb-more" data-cb="more" aria-label="重點、照片、天氣、飯店、行程有變">⋯</button></div>
+        <div class="chips" id="chips"></div>
       </div>
-      <div class="strip" id="strip"><div class="strip-in" id="stripIn"></div></div>
-      <div class="dh">
-        <div class="dh-m"><div class="dh-n" id="dhN"></div><div class="dh-r" id="dhR"></div></div>
-        <div class="nav"><button id="prev" aria-label="前一天">‹</button><button id="next" aria-label="後一天">›</button></div>
-      </div>
-      </div>
-      <div class="chips" id="chips"></div>
       <div class="panel" id="panel" hidden></div>
-      <div class="dtabs" id="dtabs"><button data-dt="list" class="on">📋 行程</button><button data-dt="map">🗺️ 地圖</button></div>
       <div class="body" id="dayView"><div class="ruler" id="ruler"></div><div class="list" id="list"></div></div>
       <div class="wk" id="weekView" hidden></div>
       <div class="dmap" id="mapcard" hidden>
@@ -727,6 +766,7 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
   </div>
 
   <div class="tab scr" id="tab-info">
+    <div class="a2hs" id="a2hs" hidden><span aria-hidden="true">📱</span><div>從 Safari 開、按<b>分享 → 加入主畫面</b>，就沒有網址列，畫面更大</div><button type="button" id="a2hsX" aria-label="知道了，不再顯示">✕</button></div>
     <section class="ifcover">
       <header class="hd"><div class="hd-l"><div class="kick" id="kick"></div><h1 id="ttl"></h1><div class="cities" id="cities"></div></div><div class="hd-art" aria-hidden="true" id="art"></div></header>
       <div class="stats" id="stats"></div>
@@ -858,7 +898,7 @@ function renderStats(){
 function renderClock(){
   /* 最上面只留一行（2026-12-07 App 式）：標題＋現在時間（當地｜台灣）；預覽時是一個小標籤「預覽」＋「回到現在」（原本的黃框、會收起來的那塊拿掉了） */
   var a=localOf(NOW,D.tz),h=localOf(NOW,D.homeTz);
-  var clk='<span class="ah-c'+(PREVIEW?' pv':'')+'" title="'+(PREVIEW?'預覽：假裝現在是 '+md(a.iso)+'（'+a.wd+'）'+hm(a.min)+'，不是真的時間':'現在時間')+'">'+(PREVIEW?'<i>預覽</i>':'🕐 ')+
+  var clk='<span class="ah-c'+(PREVIEW?' pv':'')+'" title="'+(PREVIEW?'預覽：假裝現在是 '+md(a.iso)+'（'+a.wd+'）'+hm(a.min)+'，不是真的時間':'現在時間')+'">'+(PREVIEW?'<i>預覽</i>':'')+
     esc(D.destLabel)+' <b>'+hm(a.min)+'</b>'+(D.homeTz===D.tz?'':'<span class="sep">｜</span>'+esc(D.homeLabel)+' <b>'+hm(h.min)+'</b>')+'</span>';
   var btn=PREVIEW?'<button type="button" id="pvOff">回到現在</button>':(D.previewNow&&!TODAY?'<button type="button" id="pvBtn" aria-label="看旅行中的樣子">👀 預覽</button>':'');
   $('#apphd').innerHTML='<b class="ah-t">'+esc(D.title)+'</b>'+clk+btn;
@@ -920,6 +960,15 @@ function anchorClick(e){
   e.preventDefault();e.stopPropagation();goAnchor(a.getAttribute('href').slice(1));return true;
 }
 
+/* 資訊分頁最上面：iPhone 在 Safari／Messenger 裡開 → 提示加到主畫面（沒有網址列，畫面更大）。關掉記在這支手機（同網站每本書共用） */
+(function(){
+  var ios=/iPhone|iPod/.test(navigator.userAgent);
+  var sa=navigator.standalone===true||(!!window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!ios||sa||LS.get('tb-a2hs-off',0))return;
+  $('#a2hs').hidden=false;
+  $('#a2hsX').onclick=function(){$('#a2hs').hidden=true;LS.set('tb-a2hs-off',1)};
+})();
+
 /* 圖例 */
 if(D.links&&D.links.length)$('#foot').insertAdjacentHTML('beforebegin',D.links.map(function(l){return '<a class="big w" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'}).join(''));
 var LEGEND=Object.keys(CAT).map(function(k){return '<span><i style="background:'+CAT[k].c+'"></i>'+CAT[k].n+'</span>'}).join('')+
@@ -930,8 +979,9 @@ $('#legend').innerHTML=LEGEND;
 function mapShown(){var m=$('#mapcard');return !!m&&!m.hidden}
 function applyDT(){
   var wv=S.view==='week',dm=!wv&&S.dt==='map';
-  $('#dtabs').hidden=wv;
-  $$('#dtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.dt===S.dt)});
+  /* 12-08：「週行事曆／單日時間軸」那組按鈕拿掉，整週＝控制列第三顆（行程｜地圖｜整週），整週時也看得到「行程」「地圖」可以點回來 */
+  $$('#dtabs button').forEach(function(b){b.classList.toggle('on',wv?b.dataset.v==='week':b.dataset.dt===S.dt)});
+  $('#dtabs [data-v]').hidden=ONE||VER;
   $('#dayView').style.display=(wv||dm)?'none':'';
   $('#mapcard').hidden=!dm;
   $('#legend').style.display=wv?'':'none';
@@ -942,7 +992,12 @@ function setDT(v){
   if(S.view==='day'){if(v==='map')foldSet(true,false);else if(FOLD.on&&$('#list').scrollTop<=40)foldSet(false,false)}
   if(v==='map'&&MAP){MAP.invalidateSize();if(S.map==='all')mapAll();else{mapDay();if(S.sel!=null)mapSel(curDay().items[S.sel])}}
 }
-$('#dtabs').addEventListener('click',function(e){var b=e.target.closest('[data-dt]');if(b)setDT(b.dataset.dt)});
+$('#dtabs').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){setView('week');return}
+  if(S.view==='week'){S.view='day';LS.set(NS+'view','day');S.dt=b.dataset.dt;render()}
+  setDT(b.dataset.dt);
+});
 
 /* ── 行程框往下捲 → 上面「行事曆」那塊收成一行（2026-12-07 Leo：學旅遊 App，一個畫面看得到更多站）──
    App 式（12-07 晚）：整頁不會捲，「行事曆」那塊在中間那塊的上方；收起來時行程框直接變高（不再補頁面捲動），動畫 0.2 秒滑過去。
@@ -952,7 +1007,7 @@ $('#dtabs').addEventListener('click',function(e){var b=e.target.closest('[data-d
    程式自己設 scrollTop（換天、打開時捲到現在那站）不算：記下設的位置，事件位置一樣就略過（手機上這個事件可能晚 400ms 才到，不能用時間窗）；
    另外最近 4 秒沒有手指、滾輪、點擊的捲動也不算（測試工具點按鈕前自動捲框、scrollIntoView）。
    地圖分頁：上面自動收成一行；回到行程、框在最上面就展開（setDT）。 */
-var FOLD={on:false,more:false,prog:null,ft:0,inp:-1e9,touch:false,cbh:46,ty:null};
+var FOLD={on:false,more:false,prog:null,ft:0,inp:-1e9,touch:false,cbh:41,ty:null};
 /* 只算人捲的：手指按著、或最近 4 秒內有手指／滾輪／點擊／按鍵（放手後的慣性也算進來） */
 ['touchstart','touchmove','touchend','touchcancel','wheel','pointerdown','keydown'].forEach(function(ev){
   document.addEventListener(ev,function(e){FOLD.inp=performance.now();if(ev==='touchstart')FOLD.touch=true;else if(ev==='touchend'||ev==='touchcancel')FOLD.touch=e.touches&&e.touches.length>0},{passive:true,capture:true})});
@@ -963,7 +1018,7 @@ function renderCalBar(){
   var b=$$('#calBar button');b[0].disabled=S.day<=1;b[1].disabled=S.day>=D.days.length;b[0].hidden=b[1].hidden=ONE;
   var mo=b[2],aj=S.adj&&!FOLD.more;mo.classList.toggle('on',FOLD.more);mo.classList.toggle('adjon',aj);mo.textContent=aj?'⏱ 調整中 ⋯':'⋯';
 }
-function foldEls(){return [$('#dtabs'),$('#dayView'),$('#mapcard')]}
+function foldEls(){return [$('#ctl'),$('#panel'),$('#dayView'),$('#mapcard')]}
 function foldClr(){clearTimeout(FOLD.ft);foldEls().forEach(function(e){e.style.transition='';e.style.transform=''})}
 function foldFlip(dy){
   var els=foldEls();
@@ -972,16 +1027,17 @@ function foldFlip(dy){
   els.forEach(function(e){e.style.transition='transform .2s ease-out';e.style.transform='translateY(0)'});
   FOLD.ft=setTimeout(foldClr,260);
 }
-/* 收成一行之後行程框會多出多少高度：收起來的那幾塊 − 那一行 */
-function foldGain(){return $('#calFold').offsetHeight+$('#chips').offsetHeight+($('#panel').hidden||S.adj?0:$('#panel').offsetHeight)-FOLD.cbh}
-function canFold(){var l=$('#list');return l.scrollHeight-l.clientHeight-foldGain()>40}
+/* 收成一行之後行程框會多出多少高度：日期列＋（控制列 − 收起來的控制列）。12-08 起控制列收起來還在（變成「行程｜地圖＋這天＋‹ › ⋯」）
+   一天的頁沒有日期列 → 收了也沒多幾 px，不收（不然只是把小按鈕換成標題） */
+function foldGain(){return $('#calFold').offsetHeight+Math.max(0,$('#ctl').offsetHeight-FOLD.cbh)}
+function canFold(){var l=$('#list'),g=foldGain();return g>20&&l.scrollHeight-l.clientHeight-g>40}
 function foldSet(on,anim){
   if(FOLD.on===on)return;
   foldClr();
-  var ref=$('#dtabs'),y0=ref.getBoundingClientRect().top;
+  var ref=S.view==='day'&&S.dt==='map'?$('#mapcard'):$('#dayView'),y0=ref.getBoundingClientRect().top;
   FOLD.on=on;if(!on)FOLD.more=false;
   var cal=$('#cal');cal.classList.toggle('folded',on);cal.classList.toggle('more',FOLD.more);
-  if(on){renderCalBar();FOLD.cbh=$('#calBar').offsetHeight||FOLD.cbh}
+  if(on){renderCalBar();FOLD.cbh=$('#ctl').offsetHeight||FOLD.cbh}
   var dy=ref.getBoundingClientRect().top-y0;
   if(anim!==false&&Math.abs(dy)>1)foldFlip(dy);
 }
@@ -1015,8 +1071,8 @@ $('#list').addEventListener('wheel',function(e){if(FOLD.on&&this.scrollTop<=0&&e
     prev=d.city;
     var num=(i===0||d.date.slice(8)==='01')?md(d.date):(+d.date.slice(8));
     if(d.tab){h+='<button class="sd sdv" data-n="'+d.n+'"><b>'+esc(d.tab)+'</b>'+esc(d.tabName)+'</button>';return}
-    h+='<button class="sd" data-n="'+d.n+'"><span class="sd-ic">'+ic+'</span><span class="sd-city">'+esc(city)+
-       '</span><span class="sd-dot"></span><span class="sd-w">週'+wk(d.date)+'</span><span class="sd-d">'+num+'</span></button>';
+    h+='<button class="sd" data-n="'+d.n+'" aria-label="第 '+d.n+' 天 '+md(d.date)+'（'+wk(d.date)+'）'+esc(d.city||'')+'"><span class="sd-top">'+(ic?'<i>'+ic+'</i>':'')+esc(city)+
+       '</span><span class="sd-dot"></span><span class="sd-wd"><span class="sd-w">週'+wk(d.date)+'</span><span class="sd-d">'+num+'</span></span></button>';
   });
   $('#stripIn').innerHTML=h;
   if(D.days.some(function(d){return d.tab}))$('#strip').classList.add('vers');
@@ -1028,9 +1084,6 @@ function centerStrip(smooth){
   to=Math.max(0,Math.min(to,nav.scrollWidth-nav.clientWidth));
   nav.scrollTo({left:to,behavior:smooth?'smooth':'auto'});
 }
-$('#prev').onclick=function(){if(S.day>1)setDay(S.day-1)};
-$('#next').onclick=function(){if(S.day<D.days.length)setDay(S.day+1)};
-$$('.seg button').forEach(function(b){b.onclick=function(){setView(b.dataset.v)}});
 function setDay(n){S.day=n;S.sel=null;S.part=null;S.trx=null;S.panel=S.adj?'adj':null;LS.set(NS+'day',n);render()}
 function setView(v){S.view=v;LS.set(NS+'view',v);render()}
 
@@ -1043,13 +1096,14 @@ function wxIdx(day){
 function renderChips(){
   var day=curDay(),c=[];
   $('#cal').classList.toggle('adj',!!S.adj);
-  c.push(['tips','💡 重點'+(day.tips.length?' '+day.tips.length:'')]);
-  if(day.photos.length)c.push(['photos','📷 '+day.photos.length]);
+  /* 12-08：小按鈕改成一排小圖示（重點的條數、照片張數是右上角的小數字；天氣的溫度在 title）；⏱ 留「調整」兩個字，不然認不出來 */
+  c.push(['tips','💡',day.tips.length,'重點・雨備']);
+  if(day.photos.length)c.push(['photos','📷',day.photos.length,'照片']);
   var k=wxIdx(day);
-  if(k>=0){var w=wxDay(k,day.date);c.push(['wx',w?w.ic+' '+w.hi+'°/'+w.lo+'°':'🌤️ 天氣'])}
-  if(day.hotel)c.push(['hotel','🏨 飯店']);
-  var h=c.map(function(x){return '<button class="chipb'+(S.panel===x[0]?' on':'')+'" data-p="'+x[0]+'">'+esc(x[1])+'</button>'}).join('');
-  if(S.view==='day')h+='<button class="chipb'+(S.adj?' adjon':'')+'" data-p="adj">⏱ '+(S.adj?'調整中・完成':'行程有變？')+'</button>';
+  if(k>=0){var w=wxDay(k,day.date);c.push(['wx',w?w.ic:'🌤️',0,w?'天氣 '+w.hi+'°/'+w.lo+'°':'天氣'])}
+  if(day.hotel)c.push(['hotel','🏨',0,'飯店']);
+  var h=c.map(function(x){return '<button class="chipb'+(S.panel===x[0]?' on':'')+'" data-p="'+x[0]+'" title="'+esc(x[3])+'" aria-label="'+esc(x[3])+'">'+esc(x[1])+(x[2]?'<sup>'+x[2]+'</sup>':'')+'</button>'}).join('');
+  if(S.view==='day')h+='<button class="chipb tx'+(S.adj?' adjon':'')+'" data-p="adj" title="行程有變？調整時間">⏱ '+(S.adj?'完成':'調整')+'</button>';
   $('#chips').innerHTML=h;
   if(FOLD.on)renderCalBar();
   if(k>=0&&!WXC[k])wxGet(k,function(){if(curDay()===day)renderChips()});
@@ -1179,7 +1233,7 @@ function renderDay(keep){
   main.forEach(function(x){T0=Math.min(T0,x.rm);T1=Math.max(T1,x.re)});
   if(!isFinite(T0)){T0=0;T1=60}
   if(T1<=T0)T1=T0+60;
-  var h='',LG=listLegs(day);
+  var h=dhHTML(day),LG=listLegs(day);
   day.list.forEach(function(it){
     if(st&&st.nxt===it){
       h+='<div class="nowbar">'+st.label+'</div>';
@@ -1915,20 +1969,18 @@ $('#rvList').addEventListener('change',function(e){
 function markStrip(){
   $$('.sd').forEach(function(b){var d=D.days[+b.dataset.n-1];b.classList.toggle('sel',d.n===S.day);b.classList.toggle('today',!!TODAY&&TODAY.n===d.n);b.classList.toggle('adj',isAdj(d))});
 }
-function renderDH(day){
-  $('#dhN').innerHTML=dayTitle(day)+'<small>'+esc(day.tab?md(day.date)+'（'+wk(day.date)+'）':day.city)+'</small>'+
+function dhN(day){
+  return dayTitle(day)+'<small>'+esc(day.tab?md(day.date)+'（'+wk(day.date)+'）':day.city)+'</small>'+
     (TODAY&&TODAY.n===day.n?'<span class="bdg">今天</span>':'')+(isAdj(day)?'<span class="bdg adj">調整過</span>':'');
 }
+/* 12-08：這天的標題＋路線不再佔上面一條，放進行程框第一行（跟著捲走；收成一行時控制列裡有標題） */
+function dhHTML(day){return '<header class="lhd"><div class="dh-n" id="dhN">'+dhN(day)+'</div>'+(day.route?'<div class="dh-r" id="dhR">'+esc(day.route)+'</div>':'')+'</header>'}
+function renderDH(day){var e=$('#dhN');if(e)e.innerHTML=dhN(day)}
 function render(){
   var day=curDay();
   markStrip();centerStrip(true);
-  $$('.seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.view)});
-  $('#calSub').textContent=day.date.slice(0,4)+' 年 '+(+day.date.slice(5,7))+' 月';
-  renderDH(day);
-  $('#dhR').textContent=day.route;
-  $('#prev').disabled=S.day<=1;$('#next').disabled=S.day>=D.days.length;
   if(ONE)S.view='day';
-  $('#strip').style.display=ONE?'none':'';$('.seg').style.display=(ONE||VER)?'none':'';$('.nav').style.display=ONE?'none':'';
+  $('#strip').style.display=ONE?'none':'';
   if(VER)S.view='day';
   var wv=S.view==='week';
   if(wv)S.adj=false;
@@ -1961,7 +2013,7 @@ function checkUpdate(){
    框佔滿中間那塊：上面一塊固定（大分類圖示卡、城市膠囊、搜尋），下面卡片在框裡捲；收藏存在這支手機（NS+'gl-fav'）。 */
 var GL=(D.gl&&D.gl.items&&D.gl.items.length)?D.gl:null;
 var GLCAT=[['spot','🏛️','景點'],['food','🍝','美食'],['shop','🛍️','逛街'],['move','🚆','交通'],['fav','🔖','收藏']];
-var GS={cat:'spot',city:'all',q:'',built:false,open:{}},GLIMG={},GLBY={};
+var GS={cat:'spot',city:'all',q:'',so:false,built:false,open:{},cnt:{}},GLIMG={},GLBY={};
 var GLBM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
 if(GL){
   (function(){var c=LS.get(NS+'gl-cat','spot');if(GLCAT.some(function(x){return x[0]===c}))GS.cat=c})();
@@ -2023,10 +2075,7 @@ function glCard(it,fav){
 }
 function glPills(){
   var fav=glFav(),q=GS.q.trim(),h='';
-  if(q){
-    var L=glShown(),by={};L.forEach(function(it){by[it.cat]=(by[it.cat]||0)+1});
-    h='<span class="gl-ns">搜尋「'+esc(q)+'」：'+(L.length?L.length+' 個（'+GLCAT.slice(0,4).filter(function(c){return by[c[0]]}).map(function(c){return c[2]+' '+by[c[0]]}).join('・')+'）':'沒找到')+'</span>';
-  }else{
+  {   /* 12-08：搜尋時城市膠囊那排換成輸入框；「搜尋「x」：N 個」移到卡片清單第一行 */
     var pool=GL.items.filter(function(it){return glIn(it,GS.cat,fav)});
     var cities=(GL.cities||[]).filter(function(c){return pool.some(function(it){return (it.city||[]).indexOf(c)>=0})});
     var nb=pool.filter(function(it){return it.bk}).length;
@@ -2039,6 +2088,17 @@ function glPills(){
   $('#glPills').innerHTML=h;
   $$('#glCats button').forEach(function(b){b.classList.toggle('on',b.dataset.c===GS.cat)});
   $('#glCats').classList.toggle('srch',!!q);
+  $('#glHd').classList.toggle('srch',GS.so);
+  var nf=Object.keys(fav).filter(function(id){return GLBY[id]}).length;   /* 分類按鈕上的小數字（原本「旅行攻略」那行的「景點 44・美食 54…」） */
+  $$('#glCats em').forEach(function(e){var k=e.dataset.n,n=k==='fav'?nf:(GS.cnt[k]||0);e.textContent=n?String(n):''});
+  glFbar();
+}
+/* 收成一行時那一行：目前的分類＋城市（或搜尋的字）＋⋯，點哪裡都展開 */
+function glFbar(){
+  var c=GLCAT.filter(function(x){return x[0]===GS.cat})[0]||GLCAT[0],q=GS.q.trim(),n=glShown().length,h;
+  if(q)h='<span class="gf-c">🔍 搜尋「'+esc(q)+'」<em>'+n+'</em></span>';
+  else h='<span class="gf-c on"><i>'+c[1]+'</i>'+c[2]+'</span><span class="gf-c ct">'+esc(GS.city==='all'?'全部':GS.city==='bk'?'🎫 要先訂':GS.city)+'<em>'+n+'</em></span>';
+  $('#glFbar').innerHTML=h+'<span class="gf-m" aria-hidden="true">⋯</span>';
 }
 function glRender(keep){
   glPills();
@@ -2048,25 +2108,63 @@ function glRender(keep){
     GS.cat==='fav'?'還沒有收藏<br>在卡片右上角按書籤，就會收進這裡':'這一類還沒有資料')+'</div>';
   else if(GL.note)h+='<div class="gl-note">'+esc(GL.note)+'</div>';
   if(L.length)h+='<div class="gl-note">🔖 收藏只存在這支手機上。「行程裡」的按鈕會跳回行程分頁那一站。</div>';
-  el.innerHTML=h;el.scrollTop=keep?st:0;
+  if(q&&L.length){var by={};L.forEach(function(it){by[it.cat]=(by[it.cat]||0)+1});
+    h='<div class="gl-ns">搜尋「'+esc(q)+'」：'+L.length+' 個（'+GLCAT.slice(0,4).filter(function(c){return by[c[0]]}).map(function(c){return c[2]+' '+by[c[0]]}).join('・')+'）</div>'+h}
+  el.innerHTML=h;el.scrollTop=keep?st:0;GF.prog=el.scrollTop;
+}
+/* ── 攻略往下捲，上面兩排收成一行（12-08，照行程分頁那套）：卡片清單往下 >40px 收、回到 0 才開（遲滯）；
+   收了清單變高 → 先算收了之後還捲得動 40px 以上才收（不然 scrollTop 被夾回 0 → 又展開 → 來回跳）；只算人捲的（FOLD.inp／FOLD.touch 共用）；
+   打字中不收（搜尋框會不見）；收著時點那一行、框在最上面手指往下拉、滾輪往上 → 展開 */
+var GF={on:false,prog:null,ty:null,ft:0,bh:44};
+function glGain(){return $('#glHd').offsetHeight-GF.bh}
+function glCanFold(){var l=$('#glList');return glGain()>12&&l.scrollHeight-l.clientHeight-glGain()>40}
+function glFold(on,anim){
+  if(GF.on===on||!GS.built)return;
+  var l=$('#glList'),y0=l.getBoundingClientRect().top;
+  clearTimeout(GF.ft);l.style.transition='';l.style.transform='';
+  GF.on=on;$('#glHd').classList.toggle('folded',on);
+  if(on){glFbar();GF.bh=$('#glHd').offsetHeight||GF.bh}
+  var dy=l.getBoundingClientRect().top-y0;
+  if(anim!==false&&Math.abs(dy)>1){
+    l.style.transition='none';l.style.transform='translateY('+(-dy)+'px)';void l.offsetHeight;
+    l.style.transition='transform .2s ease-out';l.style.transform='translateY(0)';
+    GF.ft=setTimeout(function(){l.style.transition='';l.style.transform=''},260);
+  }
 }
 function glBuild(){
   if(GS.built)return;GS.built=true;
   var cnt={};GL.items.forEach(function(it){cnt[it.cat]=(cnt[it.cat]||0)+1});
   var bg=GL.bg?glImg(GL.bg):'';
-  $('#glBox').innerHTML='<div class="gl-hd" id="glHd"><div class="gl-tt"><b>旅行攻略</b><span>'+GLCAT.slice(0,4).filter(function(c){return cnt[c[0]]}).map(function(c){return c[2]+' '+cnt[c[0]]}).join('・')+'</span></div>'+
-    '<div class="gl-cats" id="glCats">'+GLCAT.map(function(c){return '<button type="button" data-c="'+c[0]+'"><i>'+c[1]+'</i>'+c[2]+'</button>'}).join('')+'</div>'+
-    '<label class="gl-sch"><span aria-hidden="true">🔍</span><input id="glQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="店名、景點、城市都搜得到"><button type="button" class="gl-x" id="glX" hidden aria-label="清除搜尋">✕</button></label>'+
-    '<div class="gl-pills" id="glPills"></div></div><div class="gl-list" id="glList"></div>';
+  GS.cnt=cnt;
+  /* 12-08 Leo：「上面佔太大空間了」→ 拿掉「旅行攻略」大標題那行（數量變成分類按鈕上的小數字）；五個分類一排小膠囊；
+     搜尋＝城市膠囊那排最右邊一顆 🔍，點了那排換成輸入框；往下捲兩排收成一行 */
+  $('#glBox').innerHTML='<div class="gl-hd" id="glHd">'+
+    '<div class="gl-cats" id="glCats">'+GLCAT.map(function(c){return '<button type="button" data-c="'+c[0]+'"><i>'+c[1]+'</i>'+c[2]+'<em data-n="'+c[0]+'"></em></button>'}).join('')+'</div>'+
+    '<div class="gl-row2"><div class="gl-pills" id="glPills"></div>'+
+    '<label class="gl-sch" id="glSch"><input id="glQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="店名、景點、城市都搜得到"><button type="button" class="gl-x" id="glX" aria-label="關閉搜尋">✕</button></label>'+
+    '<button type="button" class="gl-sbtn" id="glS" aria-label="搜尋（店名、景點、城市）">🔍</button></div>'+
+    '<div class="gl-fbar" id="glFbar" role="button" aria-label="展開分類和城市"></div></div><div class="gl-list" id="glList"></div>';
   if(bg)$('#glHd').style.backgroundImage='linear-gradient(rgba(251,247,238,.42),rgba(251,247,238,.9) 78%),url("'+bg+'")';
   $('#glCats').addEventListener('click',function(e){
     var b=e.target.closest('[data-c]');if(!b)return;
-    GS.cat=b.dataset.c;GS.city='all';GS.q='';$('#glQ').value='';$('#glX').hidden=true;LS.set(NS+'gl-cat',GS.cat);glRender();
+    GS.cat=b.dataset.c;GS.city='all';GS.q='';GS.so=false;$('#glQ').value='';LS.set(NS+'gl-cat',GS.cat);glRender();
   });
   $('#glPills').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;GS.city=b.dataset.ct;glRender()});
-  $('#glQ').addEventListener('input',function(){GS.q=this.value;$('#glX').hidden=!this.value;glRender()});
+  $('#glS').addEventListener('click',function(){GS.so=true;glPills();$('#glQ').focus()});
+  $('#glQ').addEventListener('input',function(){GS.q=this.value;glRender()});
   $('#glQ').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
-  $('#glX').addEventListener('click',function(e){e.preventDefault();GS.q='';$('#glQ').value='';this.hidden=true;glRender()});
+  $('#glX').addEventListener('click',function(e){e.preventDefault();GS.q='';GS.so=false;$('#glQ').value='';$('#glQ').blur();glRender()});   /* ✕＝清掉、關掉搜尋，城市膠囊回來 */
+  $('#glFbar').addEventListener('click',function(){glFold(false)});
+  var gl=$('#glList');
+  gl.addEventListener('scroll',function(){
+    var y=this.scrollTop,pv=GF.prog;GF.prog=null;
+    if(pv!=null&&Math.abs(y-pv)<2)return;
+    if(!FOLD.touch&&performance.now()-FOLD.inp>4000)return;   /* 沒人碰：程式自己捲的 */
+    if(!GF.on&&y>40&&document.activeElement!==$('#glQ')&&glCanFold())glFold(true);else if(GF.on&&y<=0)glFold(false);
+  },{passive:true});
+  gl.addEventListener('touchstart',function(e){GF.ty=(GF.on&&this.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null},{passive:true});
+  gl.addEventListener('touchmove',function(e){if(GF.ty!=null&&GF.on&&this.scrollTop<=0&&e.touches[0].clientY-GF.ty>28){GF.ty=null;glFold(false)}},{passive:true});
+  gl.addEventListener('wheel',function(e){if(GF.on&&this.scrollTop<=0&&e.deltaY<0)glFold(false)},{passive:true});
   $('#glList').addEventListener('click',function(e){
     var c=e.target.closest('.gl-c');if(!c)return;var it=GLBY[c.dataset.id];if(!it)return;
     var g=e.target.closest('[data-goi]');if(g){var a=g.dataset.goi.split(':');glGo(+a[0],+a[1]);return}
@@ -2088,7 +2186,8 @@ function glGo(n,i){
 }
 
 window.__v2={D:D,S:S,ADJ:function(){return ADJ},SEQ:function(){return SEQ},LEGS:function(){return LEGS},MAP:function(){return MAP},stName:stName,setDT:setDT,
-  FOLD:FOLD,listLegs:function(){return listLegs(curDay())},fold:function(on){foldSet(!!on,false)},canFold:canFold,foldGain:foldGain};
+  FOLD:FOLD,listLegs:function(){return listLegs(curDay())},fold:function(on){foldSet(!!on,false)},canFold:canFold,foldGain:foldGain,
+  GF:GF,glFold:function(on){glFold(!!on,false)},glCanFold:glCanFold};
 /* ── App 式：整頁永遠不捲（iPhone 打字、鍵盤收起來後偶爾會把整頁推上去 → 推回 0）──
    攻略搜尋框打字時：App 縮到鍵盤上面看得到的那塊（visualViewport），下面分頁列先藏起來，輸入框不會被鍵盤擋住 */
 (function(){
