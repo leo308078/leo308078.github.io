@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="v2-version" content="6d374c5bfb" data-file="new-version.txt">
+<meta name="v2-version" content="b17d87bb79" data-file="new-version.txt">
 <meta name="robots" content="noindex, nofollow">
 <meta name="book-version" content="f5ba4a9d69">
 <meta charset="utf-8">
@@ -290,7 +290,7 @@ h1{font:900 clamp(22px,6.6vw,29px)/1.15 'Noto Sans TC',sans-serif;margin:4px 0 3
 .cc-chev::before{content:'▾'}
 .cc.open .cc-chev::before{content:'▴'}
 .cc-l2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:1px}
-.cc-full>.cc-top{margin:6px 0 0}
+.cc-fi>.cc-top{margin:6px 0 0}
 /* 調整模式：按住右邊 ⠿ 拖曳換順序（時間格子不動、站換位置；🔒 不能跨過） */
 .cc-drag{flex:none;width:36px;height:34px;margin:-7px -8px -7px 0;border:0;background:none;padding:0;font-size:20px;line-height:34px;color:#8a7f6a;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .cc.drg{z-index:5;box-shadow:0 10px 22px rgba(0,0,0,.28);opacity:.94}
@@ -318,7 +318,9 @@ h1{font:900 clamp(22px,6.6vw,29px)/1.15 'Noto Sans TC',sans-serif;margin:4px 0 3
 .tgs{margin-top:2px}
 .tg{display:inline-block;font-size:11px;background:#f4efe3;border-radius:6px;padding:0 6px;margin:3px 4px 0 0;line-height:18px}
 .cc-full{display:none}
-.cc.open .cc-full{display:block}
+/* 點開：內容包一層 .cc-fi（程式 accordion() 讓它淡入） */
+.cc.open .cc-full{display:grid;grid-template-columns:minmax(0,1fr)}
+.cc-fi{min-width:0}
 .cc-more{font-size:11.5px;color:var(--mut);margin-top:4px}
 .cc.open .cc-more{display:none}
 .chip{font-size:12.5px;background:#eef6ea;border-radius:9px;padding:4px 8px;margin-top:6px}
@@ -512,7 +514,8 @@ html,body,#list{overflow-anchor:none}   /* 行程框也關：字型載入完卡�
 .big.w{background:#fff}
 .foot{font-size:12px;color:var(--mut);line-height:1.6;margin-top:8px}
 .prog{height:12px;border:2px solid var(--line);border-radius:999px;margin:10px 12px 4px;overflow:hidden;background:#fff}
-.prog i{display:block;height:100%;background:var(--grn);transition:width .3s}
+.prog{position:relative}
+.prog i{display:block;width:100%;height:100%;background:var(--grn);transform:scaleX(0);transform-origin:0 50%;transition:transform .34s var(--spring)}   /* 只動 transform（原本動 width） */
 .rv-h{font-weight:900;font-size:13px;padding:10px 12px 2px;color:var(--mut)}
 .rv{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-top:1px dashed #e3dbc9;cursor:pointer}
 .rv input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--grnd);flex:none}
@@ -557,7 +560,7 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 .sh-bg{position:absolute;inset:0;background:rgba(30,25,15,.4)}
 .sh-p{position:relative;background:var(--bg);border:2.5px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;height:86svh;max-height:86vh;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
 .peek .sh-p{height:auto;max-height:82svh}
-.sh-h{display:flex;align-items:center;gap:8px;padding:11px 12px 11px 16px;background:var(--yel);border-bottom:2px solid var(--line)}
+.sh-h{display:flex;align-items:center;gap:8px;padding:15px 12px 11px 16px;background:var(--yel);border-bottom:2px solid var(--line)}
 .sh-h b{font-size:17px;flex:1;line-height:1.3}
 .sh-x{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:900;flex:none}
 .sh-b{flex:1;overflow-y:auto;padding:10px 14px 34px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -725,6 +728,29 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 .a2hs>div{flex:1;min-width:0}
 .a2hs b{font-weight:900}
 .a2hs button{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:#efe3c3;font-size:12px;font-weight:900;padding:0;color:#5d4a1c}
+/* ── 介面小動畫（2026-12-08 Leo 看了一組 20 個介面小動畫：「都做，但動畫不要影響到整體流暢度」）──
+   ① 底部分頁：深色膠囊液態滑過去 ② 從下面拉出的面板：彈簧感彈上來、拖最上面的把手往下可以關 ③ 行程卡片：點開時內容淡入
+   ④ 要先訂的：打勾彈一下、進度條像充電一樣長上去 ⑤ A／B／C 版本：選中的那塊滑過去
+   規則：只動 transform、opacity（卡片展開只讓內容淡入：讓下面的卡跟著滑的四種做法量過都會變卡，見 accordion()），150～350ms；系統設定「減少動態效果」時全關；捲動、收合那套不碰。
+   時間、手感參考 microinteractions.dev（MIT License，© Juan Di Nella）；程式是這裡自己寫的 */
+:root{--spring:cubic-bezier(.2,1.15,.4,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0, 0.055, 0.182, 0.337, 0.491, 0.63, 0.745, 0.837, 0.904, 0.953, 0.984, 1.004, 1.015, 1.019, 1.02, 1.018, 1.015, 1.012, 1.009, 1.007, 1.004, 1.003, 1.002, 1.001, 1)}}
+.tabs{position:relative}
+.tabs .tb-ind{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:15px;background:var(--ink);pointer-events:none;transform-origin:0 50%;display:none;will-change:transform}   /* 固定一個小圖層：每次切分頁不用新開、拆掉圖層（12-08 量過，切分頁的卡頓幀少一點） */
+.tabs.ind-on .tb-ind{display:block}
+.tabs.ind-on button{position:relative;z-index:1}   /* 字色直接換（量過：延遲換色那一下會讓切分頁多卡幾格） */
+.tabs.ind-on button.on{background:none}
+.strip-in .sdv-ind{position:absolute;left:0;top:0;width:0;height:0;border:1.5px solid var(--line);border-radius:14px;background:var(--grn);pointer-events:none;transform-origin:0 50%;display:none}
+.strip.vers.ind-on .sdv-ind{display:block}
+.strip.vers.ind-on .sd.sdv{position:relative;z-index:1;background:transparent;transition:border-color 0s linear .1s}
+.strip.vers.ind-on .sd.sdv.sel{background:transparent;border-color:transparent}
+.sh-grab{position:absolute;top:0;left:25%;right:25%;height:20px;z-index:2;display:flex;justify-content:center;padding-top:5px;touch-action:none;cursor:grab}
+.sh-grab::before{content:'';width:40px;height:5px;border-radius:3px;background:rgba(38,36,33,.38)}
+.sheet.shut{pointer-events:none}
+.sheet:not([hidden]) .sh-p{will-change:transform}   /* 開著的面板固定一個圖層：彈上來、收下去不用新開、拆掉圖層再重畫（12-08 量過） */
+.sh-p{box-shadow:0 60px 0 0 var(--bg)}   /* 彈上來多衝一點點時，下面露出來的也是米白 */
+.prog .prog-sh{position:absolute;top:0;bottom:0;left:0;width:40px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9),rgba(255,255,255,0));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -759,7 +785,7 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
   <div class="tab scr" id="tab-rsv">
     <section class="box">
       <div class="box-h"><div><span class="t">要先訂的</span><span class="s" id="rvSub"></span></div></div>
-      <div class="prog"><i id="rvBar"></i></div>
+      <div class="prog"><i id="rvBar"></i><b class="prog-sh"></b></div>
       <div id="rvList"></div>
     </section>
     <div class="foot">勾選只存在這支手機上。</div>
@@ -787,9 +813,9 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
     <button type="button" data-tab="gl" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C10 5.2 7 4.7 3.8 5.2v13.3c3.2-.5 6.2 0 8.2 1.6 2-1.6 5-2.1 8.2-1.6V5.2C17 4.7 14 5.2 12 6.8z"/><path d="M12 6.8v13.3"/></svg><span>攻略</span></button>
   </nav>
 </div>
-<div class="sheet dsh" id="dsheet" hidden><div class="sh-bg" data-close="dsheet"></div><div class="sh-p"><div class="sh-h"><b id="dsT"></b><button class="sh-x" data-close="dsheet" aria-label="關閉">✕</button></div><div class="sh-b" id="dsB"></div></div></div>
-<div class="sheet" id="sheet" hidden><div class="sh-bg" data-close="sheet"></div><div class="sh-p"><div class="sh-h"><b id="shT"></b><button class="sh-x" data-close="sheet" aria-label="關閉">✕</button></div><div class="sh-b" id="shB"></div></div></div>
-<div class="sheet peek" id="peek" hidden><div class="sh-bg" data-close="peek"></div><div class="sh-p"><div class="sh-h"><b id="pkT"></b><button class="sh-x" data-close="peek" aria-label="關閉">✕</button></div><div id="pkMap"></div><div class="pk-b" id="pkB"></div></div></div>
+<div class="sheet dsh" id="dsheet" hidden><div class="sh-bg" data-close="dsheet"></div><div class="sh-p"><div class="sh-grab" aria-hidden="true"></div><div class="sh-h"><b id="dsT"></b><button class="sh-x" data-close="dsheet" aria-label="關閉">✕</button></div><div class="sh-b" id="dsB"></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sh-bg" data-close="sheet"></div><div class="sh-p"><div class="sh-grab" aria-hidden="true"></div><div class="sh-h"><b id="shT"></b><button class="sh-x" data-close="sheet" aria-label="關閉">✕</button></div><div class="sh-b" id="shB"></div></div></div>
+<div class="sheet peek" id="peek" hidden><div class="sh-bg" data-close="peek"></div><div class="sh-p"><div class="sh-grab" aria-hidden="true"></div><div class="sh-h"><b id="pkT"></b><button class="sh-x" data-close="peek" aria-label="關閉">✕</button></div><div id="pkMap"></div><div class="pk-b" id="pkB"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -820,6 +846,16 @@ function gmap(p){return p.href||('https://www.google.com/maps/search/?api=1&quer
 function tzName(tz){return D.tzNames[tz]||(tz===D.tz?D.tzlabel:tz)}
 var toastT=0;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2800)}
+/* ── 介面小動畫的共用工具（2026-12-08）：Web Animations，只動 transform／opacity；
+   系統設定「減少動態效果」→ RM，一個都不播（CSS 那邊也全關） ── */
+var RM=false;
+(function(){try{var q=matchMedia('(prefers-reduced-motion: reduce)');RM=q.matches;var f=function(e){RM=e.matches};if(q.addEventListener)q.addEventListener('change',f);else if(q.addListener)q.addListener(f)}catch(e){}})();
+var EZ_SPRING=(window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)'))?'linear(0, 0.055, 0.182, 0.337, 0.491, 0.63, 0.745, 0.837, 0.904, 0.953, 0.984, 1.004, 1.015, 1.019, 1.02, 1.018, 1.015, 1.012, 1.009, 1.007, 1.004, 1.003, 1.002, 1.001, 1)':'cubic-bezier(.2,1.15,.4,1)';
+function anim(el,kf,o){if(RM||!el||!el.animate)return null;try{return el.animate(kf,o)}catch(e){return null}}
+function stopAnim(el){if(el&&el.getAnimations)el.getAnimations().forEach(function(a){a.cancel()})}
+/* 現在畫面上的位移（動畫跑到一半被打斷時，從那裡接著動，不會跳） */
+function curXf(el){var m=getComputedStyle(el).transform,v;if(!m||m==='none')return {sx:1,x:0,y:0};v=m.slice(m.indexOf('(')+1,-1).split(',').map(parseFloat);
+  return m.indexOf('matrix3d')===0?{sx:v[0],x:v[12],y:v[13]}:{sx:v[0],x:v[4],y:v[5]}}
 
 /* ── 調整時間（存在這支手機） ── */
 var NS=(D.ns||'v2')+'-';
@@ -935,8 +971,26 @@ function renderClock(){
 })();
 
 /* ── 分頁 ── */
+/* 底部分頁：選中的深色膠囊液態滑過去（前緣先到、後緣跟上，中間拉長、壓扁一點像水滴；只動 transform，在合成層跑） */
+var TBI=null;
+function tabInd(go){
+  var tb=$('#tabs');
+  if(!TBI){TBI=document.createElement('span');TBI.className='tb-ind';TBI.setAttribute('aria-hidden','true');tb.insertBefore(TBI,tb.firstChild);tb.classList.add('ind-on')}
+  var b=tb.querySelector('button.on');if(!b||!b.offsetWidth)return;
+  var x=b.offsetLeft,w=b.offsetWidth,ox=TBI._x,ow=TBI._w;
+  if(x===ox&&w===ow)return;
+  var c=(go&&TBI._a&&TBI._a.playState==='running')?curXf(TBI):null;
+  if(TBI._a){TBI._a.cancel();TBI._a=null}
+  TBI.style.width=w+'px';TBI.style.transform='translateX('+x+'px)';TBI._x=x;TBI._w=w;
+  if(!go||ox==null)return;
+  var l0=c?c.x:ox,r0=l0+(c?c.sx*(ow||w):ow),l1=x,r1=x+w,fw=x>l0;
+  var lm=fw?l0+(l1-l0)*.3:l1,rm=fw?r1:r0-(r0-r1)*.3;
+  TBI._a=anim(TBI,[{transform:'translateX('+l0+'px) scaleX('+((r0-l0)/w)+')'},{transform:'translateX('+lm+'px) scale('+((rm-lm)/w)+',.86)',offset:.45},{transform:'translateX('+l1+'px) scale(1,1)'}],
+    {duration:240,easing:'cubic-bezier(.3,.7,.25,1)'});
+}
 function showTab(name){
   $$('.tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.tab===name)});
+  tabInd(true);
   $$('.tab').forEach(function(t){t.classList.toggle('on',t.id==='tab-'+name)});
   if(name==='plan'&&MAP&&mapShown())setTimeout(function(){MAP.invalidateSize();fitMap()},50);
   if(name==='gl')glShow();
@@ -1224,7 +1278,7 @@ function cardHTML(day,it,st,lg){
     adj='<div class="adjrow"><button data-a="15">晚 15 分</button><button data-a="30">晚 30 分</button><button data-a="60">晚 1 小時</button><button class="lt" data-a="-15">早 15 分</button>'+
       (it.fixed?'':'<button data-a="up">⬆</button><button data-a="dn">⬇</button><button class="sk" data-a="sk">'+(it.sk?'不跳過':'跳過')+'</button>')+'</div>';
   }
-  return '<div class="'+cls+'" data-i="'+it.i+'" style="--c:'+c.c+';--bgc:'+c.bg+'">'+l1+l2+'<div class="cc-full">'+full+'</div>'+adj+'</div>';
+  return '<div class="'+cls+'" data-i="'+it.i+'" style="--c:'+c.c+';--bgc:'+c.bg+'">'+l1+l2+'<div class="cc-full"><div class="cc-fi">'+full+'</div></div>'+adj+'</div>';
 }
 function renderDay(keep){
   var day=curDay(),st=status(day),list=$('#list'),ruler=$('#ruler'),keepTop=list.scrollTop;
@@ -1305,7 +1359,7 @@ $('#list').addEventListener('click',function(e){
   if(e.target.closest('a,summary,details'))return;
   var c=e.target.closest('.cc');if(!c)return;
   var i=+c.dataset.i;
-  if(S.sel===i&&c.classList.contains('open')){c.classList.remove('open','sel');S.sel=null;syncInd();mapSel(null);return}
+  if(S.sel===i&&c.classList.contains('open')){c.classList.remove('sel');accordion([{c:c,open:false}]);S.sel=null;syncInd();mapSel(null);return}
   selectItem(i,{open:true});
 });
 $('#ruler').addEventListener('click',function(e){
@@ -1314,9 +1368,20 @@ $('#ruler').addEventListener('click',function(e){
   if(!best)curDay().main.forEach(function(x){if(!best||Math.abs(x.rm-m)<Math.abs(best.rm-m))best=x});
   if(best)selectItem(best.i,{open:true,scroll:true});
 });
+/* 行程卡片點開／收起（12-08）：打開那張的內容淡入（只動 opacity，合成層跑）；下面的卡直接到新位置，收起來直接收。
+   試過四種「下面的卡跟著滑」：grid-template-rows 0fr→1fr（每格重排整個行程框）、FLIP translateY（每張卡一個圖層）、每格改 inline transform、
+   打開那張 clip-path 長出來 —— CPU 慢 4 倍點 9 下，卡頓幀 7→13～28、長任務也變多（12-08 量的）；流暢度優先，所以只留這個 */
+function accordion(chg,still){
+  chg.forEach(function(x){
+    if(x.c.classList.contains('open')===x.open)return;
+    x.c.classList.toggle('open',x.open);
+    if(x.open&&!still)anim(x.c.querySelector('.cc-fi'),[{opacity:0},{opacity:1}],{duration:240,easing:'cubic-bezier(.3,.7,.25,1)'});   /* 只淡入：加位移的話，瀏覽器會把下面每張卡都暫時拉成圖層 */
+  });
+}
 function selectItem(i,o){
-  S.sel=i;var list=$('#list');
-  $$('.cc',list).forEach(function(c){var me=+c.dataset.i===i;c.classList.toggle('sel',me);if(o.open)c.classList.toggle('open',me)});
+  S.sel=i;var list=$('#list'),chg=[];
+  $$('.cc',list).forEach(function(c){var me=+c.dataset.i===i;c.classList.toggle('sel',me);if(o.open&&c.classList.contains('open')!==me)chg.push({c:c,open:me})});
+  if(chg.length)accordion(chg,!!o.scroll);
   var el=list.querySelector('.cc[data-i="'+i+'"]');
   if(o.scroll&&el)list.scrollTo({top:Math.max(0,el.offsetTop-10),behavior:'smooth'});
   syncInd();mapSel(curDay().items[i]);
@@ -1867,9 +1932,56 @@ $('#infoGrid').addEventListener('click',function(e){
   if(b.dataset.wx)openWeather();else openInfo(b.dataset.info,null);
 });
 var OPEN={};
-function showSheet(id){OPEN[id]=1;$('#'+id).hidden=false;document.documentElement.style.overflow='hidden'}
+/* 從下面拉出的面板：彈簧感彈上來（面板 translateY；後面灰底直接出現）；關的時候往下滑走再藏起來（滑走中不擋點擊）；
+   最上面的把手（.sh-grab）按住往下拖：面板跟著手指、放開超過約 1/4 或往下甩就關，不然彈回去 */
+function shEls(id){var s=$('#'+id);return {s:s,p:s.querySelector('.sh-p'),bg:s.querySelector('.sh-bg')}}
+function shStop(e){stopAnim(e.p);stopAnim(e.bg);e.p.style.transform='';e.bg.style.opacity=''}
+function showSheet(id){
+  var e=shEls(id),shut=e.s.classList.contains('shut'),was=!!OPEN[id]&&!shut;
+  OPEN[id]=1;e.s.hidden=false;document.documentElement.style.overflow='hidden';
+  if(was)return;
+  var y0=shut?curXf(e.p).y:null;
+  e.s.classList.remove('shut');shStop(e);
+  /* 後面的灰底直接出現（不淡入：整個畫面大小的半透明圖層每一格都要重新疊，量過會掉格） */
+  anim(e.p,[{transform:y0==null?'translateY(100%)':'translateY('+y0+'px)'},{transform:'translateY(0)'}],{duration:230,easing:EZ_SPRING});   /* 230ms：量過 300ms 時面板那段每秒少約 1 格 */
+}
+function shClose(id){
+  var e=shEls(id);if(e.s.hidden||e.s.classList.contains('shut'))return;
+  var y0=curXf(e.p).y;
+  shStop(e);
+  var a=anim(e.p,[{transform:'translateY('+y0+'px)'},{transform:'translateY(100%)'}],{duration:180,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
+  if(!a){e.s.hidden=true;return}
+  e.bg.style.opacity='0';   /* 灰底直接拿掉，面板往下滑走 */
+  e.s.classList.add('shut');
+  a.onfinish=function(){if(OPEN[id])return;e.s.hidden=true;e.s.classList.remove('shut');shStop(e)};
+}
+function sheetGrab(id){
+  var e=shEls(id),g=e.s.querySelector('.sh-grab');if(!g)return;
+  /* 只在把手上：瀏覽器不要把這一下當成捲動／甩動（不然甩完的下一次點擊會被吃掉：12-08 測 8 次掉 3 次，加了 16 次 0 次） */
+  ['touchstart','touchmove'].forEach(function(t){g.addEventListener(t,function(ev){if(ev.cancelable)ev.preventDefault()},{passive:false})});
+  g.addEventListener('pointerdown',function(ev){
+    if(!OPEN[id]||e.s.classList.contains('shut')||ev.button>0)return;
+    ev.preventDefault();
+    var st=curXf(e.p).y;shStop(e);
+    var H=e.p.offsetHeight||1,pid=ev.pointerId,y0=ev.clientY-st,dy=st,ly=ev.clientY,lt=performance.now(),v=0,raf=0;
+    try{g.setPointerCapture(pid)}catch(_){}
+    function paint(){raf=0;e.p.style.transform='translateY('+dy+'px)';e.bg.style.opacity=String(Math.max(0,1-dy/H))}
+    paint();
+    function mv(m){if(m.pointerId!==pid)return;var d=m.clientY-y0,t=performance.now();dy=d>0?d:-Math.min(14,-d*.2);
+      if(t>lt)v=(m.clientY-ly)/(t-lt);ly=m.clientY;lt=t;if(!raf)raf=requestAnimationFrame(paint)}
+    function up(m){
+      if(m.pointerId!==pid)return;
+      g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+      if(raf){cancelAnimationFrame(raf);paint()}
+      if(m.type==='pointerup'&&(dy>Math.min(120,H*.25)||(v>.45&&dy>24))){hideSheet(id);return}
+      var y=dy;shStop(e);
+      anim(e.p,[{transform:'translateY('+y+'px)'},{transform:'translateY(0)'}],{duration:300,easing:EZ_SPRING});
+    }
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  });
+}
 function hideSheet(id,quiet){
-  delete OPEN[id];$('#'+id).hidden=true;if(!Object.keys(OPEN).length)document.documentElement.style.overflow='';
+  delete OPEN[id];shClose(id);if(!Object.keys(OPEN).length)document.documentElement.style.overflow='';
   /* 從下面拉出的「重點／照片／天氣／飯店」關掉：小按鈕也跟著變回沒選 */
   if(id==='dsheet'&&!quiet&&S.panel&&S.panel!=='adj'){S.panel=null;renderChips()}
 }
@@ -1958,16 +2070,43 @@ function renderRsv(){
   });
   $('#rvList').innerHTML=h;
   $('#rvSub').textContent='已處理 '+ok+' / '+D.rsv.length;
-  $('#rvBar').style.width=(D.rsv.length?ok/D.rsv.length*100:0)+'%';
+  RVF=D.rsv.length?ok/D.rsv.length:0;
+  $('#rvBar').style.transform='scaleX('+RVF+')';   /* 只動 transform（CSS 有 transition，長上去） */
 }
+var RVF=0;
 $('#rvList').addEventListener('change',function(e){
-  var c=e.target;if(!c.dataset.k)return;var done=LS.get(NS+'rsv',{});
-  done[c.dataset.k]=c.checked?1:0;LS.set(NS+'rsv',done);renderRsv();
+  var c=e.target;if(!c.dataset.k)return;var done=LS.get(NS+'rsv',{}),k=c.dataset.k,on=c.checked,pw=$('#rvBar').parentNode.clientWidth;
+  done[k]=on?1:0;LS.set(NS+'rsv',done);renderRsv();
+  /* 勾下去彈一下（取消就縮一下）；勾下去時進度條像充電：一道亮光從左邊掃到進度的地方 */
+  var n=$$('#rvList input').filter(function(x){return x.dataset.k===k})[0];
+  if(n)anim(n,on?[{transform:'scale(1)'},{transform:'scale(1.35)',offset:.35},{transform:'scale(.92)',offset:.7},{transform:'scale(1)'}]:[{transform:'scale(1)'},{transform:'scale(.85)',offset:.45},{transform:'scale(1)'}],
+    {duration:on?320:200,easing:'ease-out'});
+  var pr=$('#rvBar').parentNode,sh=pr.querySelector('.prog-sh');
+  if(on&&sh){var x=Math.max(0,pw*RVF-20);
+    anim(sh,[{transform:'translateX(-40px)',opacity:0},{transform:'translateX(-30px)',opacity:1,offset:.12},{transform:'translateX('+x+'px)',opacity:1,offset:.82},{transform:'translateX('+x+'px)',opacity:0}],{duration:340,easing:'cubic-bezier(.3,.6,.3,1)'})}
 });
 
 /* ── 全部重畫 ── */
 function markStrip(){
   $$('.sd').forEach(function(b){var d=D.days[+b.dataset.n-1];b.classList.toggle('sel',d.n===S.day);b.classList.toggle('today',!!TODAY&&TODAY.n===d.n);b.classList.toggle('adj',isAdj(d))});
+  verInd(true);
+}
+/* A／B／C 版本那排：選中的那塊（綠底）滑過去，不是跳（只動 transform） */
+var VBI=null;
+function verInd(go){
+  if(!VER)return;
+  var si=$('#stripIn');
+  if(!VBI){VBI=document.createElement('span');VBI.className='sdv-ind';VBI.setAttribute('aria-hidden','true');si.insertBefore(VBI,si.firstChild);$('#strip').classList.add('ind-on')}
+  var b=si.querySelector('.sd.sdv.sel');if(!b||!b.offsetWidth)return;
+  var x=b.offsetLeft,w=b.offsetWidth,ox=VBI._x,ow=VBI._w;
+  if(x===ox&&w===ow&&VBI._h===b.offsetHeight)return;
+  var c=(go&&VBI._a&&VBI._a.playState==='running')?curXf(VBI):null;
+  if(VBI._a){VBI._a.cancel();VBI._a=null}
+  VBI.style.top=b.offsetTop+'px';VBI.style.height=b.offsetHeight+'px';VBI.style.width=w+'px';VBI.style.transform='translateX('+x+'px)';
+  VBI._x=x;VBI._w=w;VBI._h=b.offsetHeight;
+  if(!go||ox==null||(ox===x&&!c))return;
+  var l0=c?c.x:ox,s0=c?c.sx*(ow||w)/w:ow/w;
+  VBI._a=anim(VBI,[{transform:'translateX('+l0+'px) scaleX('+s0+')'},{transform:'translateX('+x+'px) scaleX(1)'}],{duration:300,easing:EZ_SPRING});
 }
 function dhN(day){
   return dayTitle(day)+'<small>'+esc(day.tab?md(day.date)+'（'+wk(day.date)+'）':day.city)+'</small>'+
@@ -2206,6 +2345,9 @@ window.__v2={D:D,S:S,ADJ:function(){return ADJ},SEQ:function(){return SEQ},LEGS:
   document.addEventListener('focusout',function(){setTimeout(kb,60)});
 })();
 renderStats();renderClock();initMap();renderRsv();render();
+/* 介面小動畫：膠囊先放到目前的位置（不播）、面板把手；大小變了（轉向、鍵盤、收合）就重放位置 */
+tabInd(false);verInd(false);['dsheet','sheet','peek'].forEach(sheetGrab);
+if(window.ResizeObserver){new ResizeObserver(function(){tabInd(false)}).observe($('#tabs'));if(VER)new ResizeObserver(function(){verInd(false)}).observe($('#strip'))}
 /* 地圖格子的大小會跟著上面收合、⋯ 打開而變：變了就讓地圖重新量 */
 if(window.ResizeObserver&&MAP)new ResizeObserver(function(){if(MAP&&mapShown())MAP.invalidateSize({pan:false})}).observe($('#map'));
 setTimeout(function(){centerStrip(false)},60);
