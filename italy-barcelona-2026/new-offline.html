@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="v2-version" content="b17d87bb79" data-file="new-version.txt">
+<meta name="v2-version" content="2189ce3801" data-file="new-version.txt">
 <meta name="robots" content="noindex, nofollow">
 <meta name="book-version" content="f5ba4a9d69">
 <meta charset="utf-8">
@@ -574,7 +574,9 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 /* ── 攻略分頁（2026-12-07 Leo 學一個旅遊 App：上面大分類圖示卡＋城市膠囊＋搜尋固定，下面卡片在框裡捲；只有書有 D.gl 才出現） ── */
 .tabs button[hidden]{display:none}
 .gl-box{display:flex;flex-direction:column}
-.gl-hd{flex:none;padding:6px 8px;border-bottom:2px solid var(--line);background-color:var(--card);background-size:cover;background-position:center 30%;background-repeat:no-repeat}
+.gl-hd{flex:none;padding:6px 8px;border-bottom:2px solid var(--line);background-color:var(--card);background-size:cover;background-position:center 30%;background-repeat:no-repeat;
+  position:sticky;top:calc(-1 * var(--glD,40px));z-index:3;will-change:transform}   /* will-change：固定一個圖層，捲的時候不用重畫（量過最穩）；12-08 晚：放在卡片清單裡面黏著；捲 0～第一排高度時跟卡片一起往上走（跟手指 1:1），之後第二排黏在最上面 */
+.gl-hd.pin{top:0}   /* 搜尋框打字中：上面固定展開 */
 .gl-cats{display:flex;gap:5px}
 .gl-cats button{flex:1 1 0;min-width:0;height:34px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center;gap:2px;padding:0 2px;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1;white-space:nowrap}
 .gl-cats button i{font-style:normal;font-size:14px;line-height:1}
@@ -599,9 +601,9 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 .gl-pills button em{font-style:normal;font-weight:700;color:var(--mut);margin-left:4px;font-size:11px}
 .gl-list .gl-ns{font-size:12.5px;font-weight:800;color:#3d382f;padding:0 2px 8px}
 /* 往下捲收成一行：目前的分類＋城市＋⋯（點了展開）；回到最上面再展開 */
-.gl-fbar{display:none;align-items:center;gap:6px;min-height:30px;cursor:pointer}
-.gl-hd.folded .gl-fbar{display:flex}
-.gl-hd.folded .gl-cats,.gl-hd.folded .gl-row2{display:none}
+.gl-fbar{display:flex;position:absolute;left:8px;right:8px;bottom:6px;align-items:center;gap:6px;min-height:30px;cursor:pointer;visibility:hidden;opacity:0}   /* 疊在第二排同一個位置；收到一半以後才出來 */
+.gl-hd.folded .gl-fbar{visibility:visible}
+.gl-hd.folded .gl-row2{visibility:hidden}
 .gl-fbar .gf-c{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:3px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,253,248,.94);padding:0 10px;height:30px;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gl-fbar .gf-c.on{background:var(--ink);color:#fff}
 .gl-fbar .gf-c.ct{background:var(--grn)}
@@ -610,7 +612,8 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 .gl-fbar .gf-c.on em{color:#e9e1d0}
 .gl-fbar .gf-m{flex:none;margin-left:auto;width:34px;height:30px;border:1.5px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
 #glList{overflow-anchor:none}
-.gl-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px 22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg)}
+.gl-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg)}
+.gl-cards{padding:10px 10px 22px}
 .gl-c{background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 10px 9px;margin-bottom:10px}
 .gl-ct{display:flex;align-items:flex-start;gap:4px}
 .gl-tn{flex:1;min-width:0}
@@ -644,7 +647,8 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
 .gl-c.open .gl-go{background:var(--ink);color:#fff}
 .gl-more{margin-top:9px;border-top:1.5px dashed #e3dbc9;padding-top:8px;font-size:13px;line-height:1.6}
 .gl-mi{margin-bottom:6px}
-.gl-mi b{display:block;font-size:12px;color:#6b5a2a}
+.gl-mi b{display:block;font-size:12.5px;color:#6b5a2a;font-weight:800}
+.gl-mi p mark{background:linear-gradient(transparent 55%,#ffe08a 55%);color:inherit;font-weight:800;padding:0 1px}
 .gl-mi p{margin:0;white-space:pre-line}
 .gl-bb{margin:4px 0 8px}
 .gl-bb a{display:inline-block;border:1.5px solid var(--line);background:var(--yel);border-radius:10px;padding:5px 10px;font-weight:800;color:var(--ink);text-decoration:none;font-size:12.5px}
@@ -2192,7 +2196,9 @@ function glCell(x){
     '<span class="gl-l">'+esc(x.l||'')+'</span>'+(x.d?'<span class="gl-d">'+esc(x.d)+'</span>':'')+'</div>';
 }
 function glMore(it){
-  var h=(it.more||[]).map(function(m){return '<div class="gl-mi"><b>'+esc(m[0])+'</b><p>'+esc(m[1])+'</p></div>'}).join('');
+  /* 12-08 Leo：「把一些字強調一下，不然一眼看不到重點」→ 資料裡 **重點** 畫螢光；沒標的段落，第一句（40 字內、到「；」「。」）自動標 */
+  var hl=function(t,k){var e=esc(t);if(e.indexOf('**')>=0)return e.replace(/\*\*(.+?)\*\*/g,'<mark>$1</mark>');if(/資料|來源|出處/.test(k||''))return e;var m=e.match(/^([^；。\n]{2,40})(?=[；。\n]|$)/);return m?'<mark>'+m[1]+'</mark>'+e.slice(m[1].length):e};
+  var h=(it.more||[]).map(function(m){return '<div class="gl-mi"><b>'+esc(m[0])+'</b><p>'+hl(m[1],m[0])+'</p></div>'}).join('');
   if(it.buy)h+='<div class="gl-bb"><a href="'+esc(it.buy)+'" target="_blank" rel="noopener">🎫 官方訂票頁 ↗</a></div>';
   if(it.guide)h+='<div class="gl-gd"><div class="gl-gt">📖 五分鐘看懂</div>'+it.guide+'</div>';
   if(it.at&&it.at.length)h+='<div class="gl-at"><span>行程裡：</span>'+it.at.map(function(a){
@@ -2241,7 +2247,7 @@ function glFbar(){
 }
 function glRender(keep){
   glPills();
-  var L=glShown(),fav=glFav(),el=$('#glList'),st=el.scrollTop,q=GS.q.trim();
+  var L=glShown(),fav=glFav(),el=$('#glCards'),sc=$('#glList'),st=sc.scrollTop,q=GS.q.trim();
   var h=L.map(function(it){return glCard(it,fav)}).join('');
   if(!L.length)h='<div class="gl-emp">'+(q?'沒有找到「'+esc(q)+'」<br>換個字試試：中文名、原文名、城市都可以':
     GS.cat==='fav'?'還沒有收藏<br>在卡片右上角按書籤，就會收進這裡':'這一類還沒有資料')+'</div>';
@@ -2249,26 +2255,42 @@ function glRender(keep){
   if(L.length)h+='<div class="gl-note">🔖 收藏只存在這支手機上。「行程裡」的按鈕會跳回行程分頁那一站。</div>';
   if(q&&L.length){var by={};L.forEach(function(it){by[it.cat]=(by[it.cat]||0)+1});
     h='<div class="gl-ns">搜尋「'+esc(q)+'」：'+L.length+' 個（'+GLCAT.slice(0,4).filter(function(c){return by[c[0]]}).map(function(c){return c[2]+' '+by[c[0]]}).join('・')+'）</div>'+h}
-  el.innerHTML=h;el.scrollTop=keep?st:0;GF.prog=el.scrollTop;
+  el.innerHTML=h;sc.scrollTop=keep?st:0;glApply();
 }
-/* ── 攻略往下捲，上面兩排收成一行（12-08，照行程分頁那套）：卡片清單往下 >40px 收、回到 0 才開（遲滯）；
-   收了清單變高 → 先算收了之後還捲得動 40px 以上才收（不然 scrollTop 被夾回 0 → 又展開 → 來回跳）；只算人捲的（FOLD.inp／FOLD.touch 共用）；
-   打字中不收（搜尋框會不見）；收著時點那一行、框在最上面手指往下拉、滾輪往上 → 展開 */
-var GF={on:false,prog:null,ty:null,ft:0,bh:44};
-function glGain(){return $('#glHd').offsetHeight-GF.bh}
-function glCanFold(){var l=$('#glList');return glGain()>12&&l.scrollHeight-l.clientHeight-glGain()>40}
-function glFold(on,anim){
-  if(GF.on===on||!GS.built)return;
-  var l=$('#glList'),y0=l.getBoundingClientRect().top;
-  clearTimeout(GF.ft);l.style.transition='';l.style.transform='';
-  GF.on=on;$('#glHd').classList.toggle('folded',on);
-  if(on){glFbar();GF.bh=$('#glHd').offsetHeight||GF.bh}
-  var dy=l.getBoundingClientRect().top-y0;
-  if(anim!==false&&Math.abs(dy)>1){
-    l.style.transition='none';l.style.transform='translateY('+(-dy)+'px)';void l.offsetHeight;
-    l.style.transition='transform .2s ease-out';l.style.transform='translateY(0)';
-    GF.ft=setTimeout(function(){l.style.transition='';l.style.transform=''},260);
-  }
+/* ── 攻略往下捲，上面兩排跟著手指縮成一行（12-08 晚 Leo 在 iPhone 錄影：「滑那條線會突然跳上去或跳下來」）──
+   原本：往下 >40px 一瞬間收、回到 0 一瞬間開（遲滯＋0.2 秒動畫）：交界附近會來回收開、卡片整塊跳一排高。
+   現在：上面那塊放在卡片清單（#glList）裡面、position:sticky、top＝負的「第一排高度」（GF.d，約 40px）：
+   捲 0～GF.d 時上面那塊跟卡片一起往上走（跟手指 1:1，卡片不會多跳），之後第二排的位置黏在最上面；
+   第一排跟著淡出、第二排在前半段淡出、收起來那一行（目前的分類＋城市＋⋯）在後半段淡入 —— 只改 opacity，一格最多一次（rAF）。
+   沒有門檻、沒有遲滯，所以不會來回跳。點那一行＝0.26 秒捲回最上面（上面跟著展開）；
+   搜尋框打字中上面固定展開（.pin，不然一捲搜尋框就收起來）；系統「減少動態效果」→ 淡入淡出改成直接切換 */
+var GF={d:40,p:-1,on:false,raf:0,pin:false};
+function glMeasure(){
+  var h=$('#glHd'),r=h&&h.querySelector('.gl-row2');if(!r||!r.offsetHeight)return;
+  var d=r.offsetTop-(parseFloat(getComputedStyle(h).paddingTop)||0);
+  if(d>0&&d!==GF.d){GF.d=d;h.style.setProperty('--glD',d+'px');GF.p=-1}
+}
+function glApply(){
+  GF.raf=0;var l=$('#glList'),h=$('#glHd');if(!l||!h)return;
+  var p=GF.pin?0:Math.max(0,Math.min(1,l.scrollTop/GF.d));
+  if(p===GF.p)return;GF.p=p;
+  var on=p>=.5;if(on!==GF.on){GF.on=on;h.classList.toggle('folded',on);if(on)glFbar()}
+  var c=h.querySelector('.gl-cats'),r=h.querySelector('.gl-row2'),f=$('#glFbar');
+  if(RM){c.style.opacity=on?'0':'';r.style.opacity=on?'0':'';f.style.opacity=on?'1':'0';return}
+  c.style.opacity=String(1-p);r.style.opacity=String(Math.max(0,1-2*p));f.style.opacity=String(Math.max(0,2*p-1));
+}
+function glCanFold(){var l=$('#glList');return !!l&&l.scrollHeight-l.clientHeight>=GF.d*.5}
+function glFold(on){var l=$('#glList');if(!l)return;l.scrollTop=on?Math.max(l.scrollTop,GF.d):0;glApply()}
+function glTop(){   /* 點收起來那一行：0.26 秒捲回最上面，上面跟著展開 */
+  var l=$('#glList'),s0=l.scrollTop;if(s0<=0)return;
+  if(RM){l.scrollTop=0;glApply();return}
+  var t0=null;(function f(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/260),e=1-Math.pow(1-k,3);l.scrollTop=Math.round(s0*(1-e));if(k<1)requestAnimationFrame(f)})(performance.now());
+}
+function glPin(on){   /* 搜尋框打字中：上面固定展開；放開時從現在的位置滑回去（只動 transform） */
+  var h=$('#glHd');if(!h||GF.pin===on)return;
+  var t0=h.getBoundingClientRect().top;GF.pin=on;h.classList.toggle('pin',on);
+  var t1=h.getBoundingClientRect().top;GF.p=-1;glApply();
+  if(Math.abs(t1-t0)>1)anim(h,[{transform:'translateY('+(t0-t1)+'px)'},{transform:'none'}],{duration:200,easing:'cubic-bezier(.3,.7,.25,1)'});
 }
 function glBuild(){
   if(GS.built)return;GS.built=true;
@@ -2277,12 +2299,12 @@ function glBuild(){
   GS.cnt=cnt;
   /* 12-08 Leo：「上面佔太大空間了」→ 拿掉「旅行攻略」大標題那行（數量變成分類按鈕上的小數字）；五個分類一排小膠囊；
      搜尋＝城市膠囊那排最右邊一顆 🔍，點了那排換成輸入框；往下捲兩排收成一行 */
-  $('#glBox').innerHTML='<div class="gl-hd" id="glHd">'+
+  $('#glBox').innerHTML='<div class="gl-list" id="glList"><div class="gl-hd" id="glHd">'+
     '<div class="gl-cats" id="glCats">'+GLCAT.map(function(c){return '<button type="button" data-c="'+c[0]+'"><i>'+c[1]+'</i>'+c[2]+'<em data-n="'+c[0]+'"></em></button>'}).join('')+'</div>'+
     '<div class="gl-row2"><div class="gl-pills" id="glPills"></div>'+
     '<label class="gl-sch" id="glSch"><input id="glQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="店名、景點、城市都搜得到"><button type="button" class="gl-x" id="glX" aria-label="關閉搜尋">✕</button></label>'+
     '<button type="button" class="gl-sbtn" id="glS" aria-label="搜尋（店名、景點、城市）">🔍</button></div>'+
-    '<div class="gl-fbar" id="glFbar" role="button" aria-label="展開分類和城市"></div></div><div class="gl-list" id="glList"></div>';
+    '<div class="gl-fbar" id="glFbar" role="button" aria-label="展開分類和城市"></div></div><div class="gl-cards" id="glCards"></div></div>';
   if(bg)$('#glHd').style.backgroundImage='linear-gradient(rgba(251,247,238,.42),rgba(251,247,238,.9) 78%),url("'+bg+'")';
   $('#glCats').addEventListener('click',function(e){
     var b=e.target.closest('[data-c]');if(!b)return;
@@ -2293,17 +2315,11 @@ function glBuild(){
   $('#glQ').addEventListener('input',function(){GS.q=this.value;glRender()});
   $('#glQ').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
   $('#glX').addEventListener('click',function(e){e.preventDefault();GS.q='';GS.so=false;$('#glQ').value='';$('#glQ').blur();glRender()});   /* ✕＝清掉、關掉搜尋，城市膠囊回來 */
-  $('#glFbar').addEventListener('click',function(){glFold(false)});
-  var gl=$('#glList');
-  gl.addEventListener('scroll',function(){
-    var y=this.scrollTop,pv=GF.prog;GF.prog=null;
-    if(pv!=null&&Math.abs(y-pv)<2)return;
-    if(!FOLD.touch&&performance.now()-FOLD.inp>4000)return;   /* 沒人碰：程式自己捲的 */
-    if(!GF.on&&y>40&&document.activeElement!==$('#glQ')&&glCanFold())glFold(true);else if(GF.on&&y<=0)glFold(false);
-  },{passive:true});
-  gl.addEventListener('touchstart',function(e){GF.ty=(GF.on&&this.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null},{passive:true});
-  gl.addEventListener('touchmove',function(e){if(GF.ty!=null&&GF.on&&this.scrollTop<=0&&e.touches[0].clientY-GF.ty>28){GF.ty=null;glFold(false)}},{passive:true});
-  gl.addEventListener('wheel',function(e){if(GF.on&&this.scrollTop<=0&&e.deltaY<0)glFold(false)},{passive:true});
+  $('#glFbar').addEventListener('click',glTop);
+  /* 捲動只排一個 rAF 去改 opacity（passive，不在捲動事件裡做事） */
+  $('#glList').addEventListener('scroll',function(){if(!GF.raf)GF.raf=requestAnimationFrame(glApply)},{passive:true});
+  $('#glQ').addEventListener('focus',function(){glPin(true)});
+  $('#glQ').addEventListener('blur',function(){glPin(false)});
   $('#glList').addEventListener('click',function(e){
     var c=e.target.closest('.gl-c');if(!c)return;var it=GLBY[c.dataset.id];if(!it)return;
     var g=e.target.closest('[data-goi]');if(g){var a=g.dataset.goi.split(':');glGo(+a[0],+a[1]);return}
@@ -2318,7 +2334,7 @@ function glBuild(){
     }
   });
 }
-function glShow(){if(!GL)return;glBuild();glRender(true)}   /* App 式：攻略框本來就佔滿中間那塊，不用捲頁面 */
+function glShow(){if(!GL)return;glBuild();glMeasure();glRender(true)}   /* App 式：攻略框本來就佔滿中間那塊，不用捲頁面 */
 function glGo(n,i){
   showTab('plan');if(S.view!=='day'){S.view='day';LS.set(NS+'view','day')}
   setDay(n);setDT('list');selectItem(i,{open:true,scroll:true});
