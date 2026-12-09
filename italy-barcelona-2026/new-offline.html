@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="v2-version" content="2189ce3801" data-file="new-version.txt">
+<meta name="v2-version" content="1ac83268a1" data-file="new-version.txt">
 <meta name="robots" content="noindex, nofollow">
 <meta name="book-version" content="f5ba4a9d69">
 <meta charset="utf-8">
@@ -258,7 +258,8 @@ h1{font:900 clamp(22px,6.6vw,29px)/1.15 'Noto Sans TC',sans-serif;margin:4px 0 3
 .rind{position:absolute;left:31px;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid var(--line);transform:translateY(-50%);transition:top .25s;z-index:2}
 .rnow{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3}
 .rnow span{position:absolute;left:1px;top:-8px;background:var(--red);color:#fff;font:900 10px/16px Nunito,sans-serif;padding:0 4px;border-radius:5px}
-.list{overflow-y:auto;position:relative;padding:10px 11px 24px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.list{overflow-y:auto;position:relative;padding:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#listIn{padding:10px 11px 24px 10px}   /* 12-09：行程框裡第一個是日期列（#calFold），卡片在 #listIn */
 .cc{position:relative;background:#fff;border:2px solid var(--line);border-left:7px solid var(--c);border-radius:14px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
 .cc.mv{background:#fbfdf8;border-width:1.5px;border-left-width:7px;padding:5px 10px}
 .cc.sel{box-shadow:0 0 0 3px var(--bgc),0 0 0 4.5px var(--c)}
@@ -357,7 +358,6 @@ details.sub p{margin:6px 0}
 html,body,#list{overflow-anchor:none}   /* 行程框也關：字型載入完卡片高 2px，Chrome 會自己把框的 scrollTop 326→324，被當成手指捲 */
 .calbar{display:none;flex:1 1 0;min-width:0;align-items:center;gap:4px}
 #cal.folded .calbar{display:flex}
-#cal.folded .calfold{display:none}
 #cal.folded:not(.more) #chips,#cal.folded:not(.more):not(.adj) #panel{display:none}
 #cal.folded.more #chips{flex-basis:100%;justify-content:flex-start}   /* 按 ⋯：小按鈕在下面一排回來 */
 #cal.folded #dtabs [data-v]{display:none}
@@ -763,14 +763,13 @@ details.ib[open]>summary{border-bottom:1.5px solid var(--rule);background:#fff7d
   <main class="appmain" id="appmain">
   <div class="tab on" id="tab-plan">
     <section class="box" id="cal">
-      <div class="calfold" id="calFold"><div class="strip" id="strip"><div class="strip-in" id="stripIn"></div></div></div>
       <div class="ctl" id="ctl">
         <div class="dtabs" id="dtabs"><button data-dt="list" class="on"><i>📋</i>行程</button><button data-dt="map"><i>🗺️</i>地圖</button><button data-v="week" title="一週攤開看"><i>📅</i>整週</button></div>
         <div class="calbar" id="calBar"><div class="cb-t" id="cbT" title="點這裡展開日期列"></div><button type="button" data-cb="prev" aria-label="前一天">‹</button><button type="button" data-cb="next" aria-label="後一天">›</button><button type="button" class="cb-more" data-cb="more" aria-label="重點、照片、天氣、飯店、行程有變">⋯</button></div>
         <div class="chips" id="chips"></div>
       </div>
       <div class="panel" id="panel" hidden></div>
-      <div class="body" id="dayView"><div class="ruler" id="ruler"></div><div class="list" id="list"></div></div>
+      <div class="body" id="dayView"><div class="ruler" id="ruler"></div><div class="list" id="list"><div class="calfold" id="calFold"><div class="strip" id="strip"><div class="strip-in" id="stripIn"></div></div></div><div id="listIn"></div></div></div>
       <div class="wk" id="weekView" hidden></div>
       <div class="dmap" id="mapcard" hidden>
         <div class="dm-h"><b id="mcT"></b><button id="vbtn" class="vbtn" hidden>🔍 場內圖</button><div class="mseg"><button data-m="day" class="on">這天</button><button data-m="all">整趟</button></div></div>
@@ -1047,7 +1046,7 @@ function applyDT(){
 function setDT(v){
   S.dt=v;applyDT();
   /* 地圖分頁：上面自動收成一行（地圖跟分段清單才有空間）；回到行程、框在最上面（或在調整模式）就展開 */
-  if(S.view==='day'){if(v==='map')foldSet(true,false);else if(FOLD.on&&$('#list').scrollTop<=40)foldSet(false,false)}
+  if(S.view==='day'){if(v==='map')calState(true);else calApply()}
   if(v==='map'&&MAP){MAP.invalidateSize();if(S.map==='all')mapAll();else{mapDay();if(S.sel!=null)mapSel(curDay().items[S.sel])}}
 }
 $('#dtabs').addEventListener('click',function(e){
@@ -1057,18 +1056,15 @@ $('#dtabs').addEventListener('click',function(e){
   setDT(b.dataset.dt);
 });
 
-/* ── 行程框往下捲 → 上面「行事曆」那塊收成一行（2026-12-07 Leo：學旅遊 App，一個畫面看得到更多站）──
-   App 式（12-07 晚）：整頁不會捲，「行事曆」那塊在中間那塊的上方；收起來時行程框直接變高（不再補頁面捲動），動畫 0.2 秒滑過去。
-   只看行程框自己的 scrollTop：往下超過 40px 才收、回到 0 才開（遲滯）。收了框會變高 → 先算「收了之後框還捲得動 40px 以上」才收，
-   不然 scrollTop 被夾回 0 → 又展開 → 來回跳（Leo 11-26：「上下滑動會跳來跳去」）。
-   框已經在最上面卻還收著（換天、從地圖分頁回來）：手指往下拉、滾輪往上、或點那一行的標題就展開。
-   程式自己設 scrollTop（換天、打開時捲到現在那站）不算：記下設的位置，事件位置一樣就略過（手機上這個事件可能晚 400ms 才到，不能用時間窗）；
-   另外最近 4 秒沒有手指、滾輪、點擊的捲動也不算（測試工具點按鈕前自動捲框、scrollIntoView）。
-   地圖分頁：上面自動收成一行；回到行程、框在最上面就展開（setDT）。 */
-var FOLD={on:false,more:false,prog:null,ft:0,inp:-1e9,touch:false,cbh:41,ty:null};
-/* 只算人捲的：手指按著、或最近 4 秒內有手指／滾輪／點擊／按鍵（放手後的慣性也算進來） */
-['touchstart','touchmove','touchend','touchcancel','wheel','pointerdown','keydown'].forEach(function(ev){
-  document.addEventListener(ev,function(e){FOLD.inp=performance.now();if(ev==='touchstart')FOLD.touch=true;else if(ev==='touchend'||ev==='touchcancel')FOLD.touch=e.touches&&e.touches.length>0},{passive:true,capture:true})});
+/* ── 行程分頁：日期列跟著手指捲走（12-09 Leo 同意：跟攻略那排同一套，不要門檻一下子跳、來回切）──
+   原本（12-07）：日期列在控制列上面，往下 >40px 一瞬間收、回到 0 一瞬間開（遲滯＋0.2 秒滑動），交界附近會跳。
+   現在：日期列放在行程框（#list）裡第一個，卡片在 #listIn：日期列就是跟著卡片一起被捲走，跟手指 1:1、沒有門檻、不會來回跳；
+   控制列（行程｜地圖｜整週＋小圖示）固定在上面；日期列捲走一半以上時，同一列換成「這天＋‹ › ⋯」（高度一樣，卡片不會動）；
+   時間尺在旁邊那一欄，不跟著捲。地圖分頁看不到日期列＝收著；週行事曆＝展開。一日／約會頁沒有日期列，不收。
+   捲動只排一個 rAF 去看要不要換那一列（passive），不在捲動事件裡做事 */
+var FOLD={on:false,more:false,raf:0,inp:-1e9,touch:false,prog:null,hs:false};
+/* 程式自己捲的（換天、打開時捲到現在那站）不收：那時候控制列照樣是小圖示（💡、⏱ 調整），不會被換成標題；捲回上面一律展開。只算人捲的＝手指按著、或 4 秒內在行程框有手指／滾輪／點擊 */
+['touchstart','touchend','touchcancel','wheel','pointerdown'].forEach(function(ev){$('#list').addEventListener(ev,function(e){FOLD.inp=performance.now();if(ev==='touchstart')FOLD.touch=true;else if(ev==='touchend'||ev==='touchcancel')FOLD.touch=!!(e.touches&&e.touches.length)},{passive:true})});
 function renderCalBar(){
   var d=curDay();
   $('#cbT').innerHTML='<span class="cb-tt">'+esc(ONE?md(d.date)+'（'+wk(d.date)+'）':dayTitle(d))+(d.city&&!d.tab?'<small>・'+esc(d.city)+'</small>':'')+'</span>'+
@@ -1076,48 +1072,36 @@ function renderCalBar(){
   var b=$$('#calBar button');b[0].disabled=S.day<=1;b[1].disabled=S.day>=D.days.length;b[0].hidden=b[1].hidden=ONE;
   var mo=b[2],aj=S.adj&&!FOLD.more;mo.classList.toggle('on',FOLD.more);mo.classList.toggle('adjon',aj);mo.textContent=aj?'⏱ 調整中 ⋯':'⋯';
 }
-function foldEls(){return [$('#ctl'),$('#panel'),$('#dayView'),$('#mapcard')]}
-function foldClr(){clearTimeout(FOLD.ft);foldEls().forEach(function(e){e.style.transition='';e.style.transform=''})}
-function foldFlip(dy){
-  var els=foldEls();
-  els.forEach(function(e){e.style.transition='none';e.style.transform='translateY('+(-dy)+'px)'});
-  void document.body.offsetHeight;
-  els.forEach(function(e){e.style.transition='transform .2s ease-out';e.style.transform='translateY(0)'});
-  FOLD.ft=setTimeout(foldClr,260);
+function stripH(){var f=$('#calFold');return f&&f.offsetParent&&$('#strip').style.display!=='none'?f.offsetHeight:0}
+function calState(on){
+  if(FOLD.on===on)return;FOLD.on=on;if(!on)FOLD.more=false;
+  var cal=$('#cal');cal.classList.toggle('folded',on);cal.classList.toggle('more',FOLD.more);if(on)renderCalBar();
 }
-/* 收成一行之後行程框會多出多少高度：日期列＋（控制列 − 收起來的控制列）。12-08 起控制列收起來還在（變成「行程｜地圖＋這天＋‹ › ⋯」）
-   一天的頁沒有日期列 → 收了也沒多幾 px，不收（不然只是把小按鈕換成標題） */
-function foldGain(){return $('#calFold').offsetHeight+Math.max(0,$('#ctl').offsetHeight-FOLD.cbh)}
-function canFold(){var l=$('#list'),g=foldGain();return g>20&&l.scrollHeight-l.clientHeight-g>40}
-function foldSet(on,anim){
-  if(FOLD.on===on)return;
-  foldClr();
-  var ref=S.view==='day'&&S.dt==='map'?$('#mapcard'):$('#dayView'),y0=ref.getBoundingClientRect().top;
-  FOLD.on=on;if(!on)FOLD.more=false;
-  var cal=$('#cal');cal.classList.toggle('folded',on);cal.classList.toggle('more',FOLD.more);
-  if(on){renderCalBar();FOLD.cbh=$('#ctl').offsetHeight||FOLD.cbh}
-  var dy=ref.getBoundingClientRect().top-y0;
-  if(anim!==false&&Math.abs(dy)>1)foldFlip(dy);
+/* mode：'force'＝程式明說要收／開（foldSet）；'scroll'＝人捲的（才可以收）；其他（重畫、換分頁）＝只會展開、不會收 */
+function calApply(mode){FOLD.raf=0;if(S.view!=='day'||S.dt!=='list')return;var h=stripH(),on=!!h&&$('#list').scrollTop>=h*.5;
+  if(on&&!FOLD.on&&mode!=='force'&&!(mode==='scroll'&&!DRAG.on&&(FOLD.touch||performance.now()-FOLD.inp<4000)))return;calState(on)}
+function foldGain(){return stripH()}
+function canFold(){var l=$('#list'),h=stripH();return h>0&&l.scrollHeight-l.clientHeight>=h*.5}
+function calTop(){   /* 點收起來那一行的標題：0.26 秒捲回最上面，日期列跟著回來 */
+  var l=$('#list'),s0=l.scrollTop;if(s0<=0)return;
+  if(RM){l.scrollTop=0;return}
+  var t0=null;(function f(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/260),e=1-Math.pow(1-k,3);l.scrollTop=Math.round(s0*(1-e));if(k<1)requestAnimationFrame(f)})(performance.now());
+}
+function foldSet(on){   /* 程式要收／開：行程＝捲到日期列下面／捲回最上面；地圖、週行事曆＝直接換那一列 */
+  if(S.view==='day'&&S.dt==='list'){var l=$('#list'),h=stripH();if(on){if(h&&l.scrollTop<h)l.scrollTop=h}else l.scrollTop=0;calApply('force');return}
+  calState(on);
 }
 $('#calBar').addEventListener('click',function(e){
-  if(e.target.closest('#cbT')){foldSet(false);return}   /* 點那一行的標題：展開日期列 */
+  if(e.target.closest('#cbT')){if(S.view==='day'&&S.dt==='list')calTop();else foldSet(false);return}   /* 點那一行的標題：捲回最上面，日期列回來 */
   var b=e.target.closest('[data-cb]');if(!b)return;var v=b.dataset.cb;
   if(v==='prev'){if(S.day>1)setDay(S.day-1)}
   else if(v==='next'){if(S.day<D.days.length)setDay(S.day+1)}
   else{FOLD.more=!FOLD.more;$('#cal').classList.toggle('more',FOLD.more);renderCalBar()}
 });
 $('#list').addEventListener('scroll',function(){
-  var y=this.scrollTop,pv=FOLD.prog;FOLD.prog=null;
-  /* 行程框藏起來（切到地圖分頁）時瀏覽器會把它的 scrollTop 歸 0、發一個 scroll 事件 → 不能當成「捲回最上面」展開（12-07 看地圖沒收合） */
-  if((pv!=null&&Math.abs(y-pv)<2)||S.view!=='day'||S.dt!=='list'||DRAG.on)return;
-  if(!FOLD.touch&&performance.now()-FOLD.inp>4000)return;   /* 沒人碰：程式或工具自己捲的 */
-  /* 調整模式也收（App 式之後頁面不能捲，不收的話 375 寬只看得到一張卡）；「調整模式」說明（還原、完成）收合時照樣留著 */
-  if(!FOLD.on&&y>40&&canFold())foldSet(true);else if(FOLD.on&&y<=0)foldSet(false);
+  var pv=FOLD.prog;FOLD.prog=null;if(!(pv!=null&&Math.abs(this.scrollTop-pv)<2))FOLD.hs=true;   /* 程式自己設的位置（重畫、換天）不算人捲的 */
+  if(!FOLD.raf)FOLD.raf=requestAnimationFrame(function(){var m=FOLD.hs?'scroll':'';FOLD.hs=false;calApply(m)});
 },{passive:true});
-/* 框已經在最上面、上面還收著：手指往下拉（Android 不會回彈、不會有 scroll 事件）或滾輪往上 → 展開 */
-$('#list').addEventListener('touchstart',function(e){FOLD.ty=(FOLD.on&&this.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null},{passive:true});
-$('#list').addEventListener('touchmove',function(e){if(FOLD.ty!=null&&FOLD.on&&this.scrollTop<=0&&e.touches[0].clientY-FOLD.ty>28){FOLD.ty=null;foldSet(false)}},{passive:true});
-$('#list').addEventListener('wheel',function(e){if(FOLD.on&&this.scrollTop<=0&&e.deltaY<0)foldSet(false)},{passive:true});
 
 /* ── 日期列 ── */
 (function(){
@@ -1301,7 +1285,7 @@ function renderDay(keep){
     h+=cardHTML(day,it,st,LG.cards[it.i]);
   });
   h+='<div class="legend lg-in">'+LEGEND+'</div>';
-  list.innerHTML=h;
+  $('#listIn').innerHTML=h;
   var r='<div class="rax" style="top:'+yOf(T0)+';bottom:16px"></div>';
   var span=(T1-T0)/60,step=span>13?2:1;
   r+='<span class="rl end" style="top:'+yOf(T0)+'">'+hm(T0)+'</span><span class="rl end" style="top:'+yOf(T1)+'">'+hm(T1)+'</span>';
@@ -1322,11 +1306,11 @@ function renderDay(keep){
   if(keep){list.scrollTop=keepTop}
   else{
     var nb=list.querySelector('.nowbar'),cu=list.querySelector('.cc.cur');
-    list.scrollTop=cu?Math.max(0,cu.offsetTop-10):nb?Math.max(0,nb.offsetTop-90):0;
+    list.scrollTop=cu?Math.max(0,cu.offsetTop-10):nb?Math.max(0,nb.offsetTop-90):(FOLD.on&&S.view==='day'&&S.dt==='list'?stripH():0);   /* 收著時用 ‹ › 換天：新的一天從日期列下面開始，照樣收著 */
     if(S.sel!=null){var el=list.querySelector('.cc[data-i="'+S.sel+'"]');if(el){el.classList.add('sel','open');list.scrollTop=Math.max(0,el.offsetTop-10)}}
   }
   if(keep&&S.sel!=null){var e2=list.querySelector('.cc[data-i="'+S.sel+'"]');if(e2)e2.classList.add('sel','open')}
-  FOLD.prog=list.scrollTop;   /* 程式自己設的位置：等一下來的 scroll 事件如果就是這個位置，不算手指捲的 */
+  FOLD.prog=list.scrollTop;calApply();
   syncInd();
 }
 var indRaf=0;
@@ -1618,9 +1602,26 @@ function vStep(i){var v=VEN;if(!v)return;VSTEP=i;var sv=$('#venue svg');if(sv)sv
   $$('#venue .v-st').forEach(function(g){g.classList.remove('hl')});$('#vstall').hidden=true;
   $('#vbox').innerHTML=vHTML(v,i);if(i<0)return;
   (v.steps[i].hl||[]).forEach(function(id){var g=$('#venue .v-st[data-id="'+id+'"]');if(g)g.classList.add('hl')})}
-function vStall(id){var v=VEN;var s=(v.stalls||[]).filter(function(x){return x.id===id})[0];if(!s)return;var R={buy:'要買',ok:'可以',no:'跳過',x:'不是吃的'};
+/* 說明框照「這一塊是什麼」寫標題（12-09 Leo：板橋耶誕城的燈區印「要買」「賣：」很怪）：
+   kind：shop＝市集攤位（賣什麼／建議）、see＝燈區・裝置・表演（看什麼／怎麼拍／看多久）、place＝車站・出口・服務台（是什麼）、zone＝一整區（這區有什麼）。
+   資料寫 kind 就照寫的（攤位上、或整個場的 kind）；沒寫就看名字猜：站／出口／服務台→place，燈／光／秀／樹…→see，市集／商場→zone，其他→shop。
+   華泰那頁 36 攤全部是 shop（標題跟原本一樣，只是「賣：」改成「賣什麼」、後面的說明加「建議」）。攤位資料可以另外寫 shoot（怎麼拍）、stay（看多久） */
+var VKIND={shop:{t:{buy:'要買',ok:'可以',no:'跳過',x:'不是吃的'},a:'賣什麼',b:'建議'},see:{t:{buy:'必看',ok:'順路看',no:'可略過',x:''},a:'看什麼',b:''},
+  place:{t:{buy:'會經過',ok:'',no:'',x:''},a:'是什麼',b:''},zone:{t:{buy:'必逛',ok:'可以逛',no:'可略過',x:''},a:'這區有什麼',b:''}};
+function vKind(s,v){
+  if(s.kind&&VKIND[s.kind])return s.kind;if(v.kind&&VKIND[v.kind])return v.kind;var n=s.name||'';
+  if(/站|出口|入口|服務台|廁所|停車場|售票/.test(n))return 'place';
+  if(/燈|光|秀|樹|港灣|特快車|木馬|天橋|飄雪|裝置|展演/.test(n))return 'see';
+  if(/市集|商場/.test(n))return 'zone';
+  return 'shop';
+}
+function vStall(id){var v=VEN;var s=(v.stalls||[]).filter(function(x){return x.id===id})[0];if(!s)return;
+  var k=vKind(s,v),K=VKIND[k],tag=K.t[s.rec]||'',note=s.note||'';
+  if(k!=='shop')note=note.replace(/\s*<b>/g,'<br><b>').replace(/^<br>/,'');   /* 「怎麼拍」「看多久」各自一行 */
   var el=$('#vstall');el.hidden=false;
-  el.innerHTML='<b>'+esc(s.no)+'｜'+esc(s.name)+'</b>　<span class="vtag '+s.rec+'">'+(R[s.rec]||'')+'</span><br>賣：'+esc(s.sell)+(s.note?'<br>'+s.note:'');
+  el.innerHTML='<b>'+(s.no?esc(s.no)+'｜':'')+esc(s.name)+'</b>'+(tag?'　<span class="vtag '+s.rec+'">'+tag+'</span>':'')+
+    (s.sell?'<br><b>'+K.a+'</b>：'+esc(s.sell):'')+(s.shoot?'<br><b>怎麼拍</b>：'+esc(s.shoot):'')+(s.stay?'<br><b>看多久</b>：'+esc(s.stay):'')+
+    (note?'<br>'+(K.b?'<b>'+K.b+'</b>：':'')+note:'');
   el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 $('#vbtn').addEventListener('click',function(){if(VEN)closeVenue();else openVenue(null,stepAt())});
 $('#venue').addEventListener('click',function(e){
@@ -2131,7 +2132,7 @@ function render(){
   renderChips();
   if(wv)renderWeek();else renderDay();
   if(S.map==='day'){mapDay();if(!wv&&S.sel!=null)mapSel(day.items[S.sel]);else mapSel(null)}
-  if(wv){if(FOLD.on)foldSet(false,false)}else if(S.dt==='map'&&!FOLD.on)foldSet(true,false);else if(FOLD.on)renderCalBar();
+  if(wv)calState(false);else if(S.dt==='map')calState(true);else{calApply();if(FOLD.on)renderCalBar()}
 }
 function tick(){
   if(PREVIEW)return;
