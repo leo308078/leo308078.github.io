@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="v2-version" content="1ac83268a1" data-file="new-version.txt">
+<meta name="v2-version" content="788817544a" data-file="new-version.txt">
 <meta name="robots" content="noindex, nofollow">
 <meta name="book-version" content="f5ba4a9d69">
 <meta charset="utf-8">
@@ -1824,7 +1824,11 @@ function fitMap(){
   var pts=P.filter(function(p){return c.distanceTo(p)<40000});if(!pts.length)pts=P;
   if(pts.length===1)MAP.setView(pts[0],15);else MAP.fitBounds(pts,{padding:[26,26],maxZoom:16});
 }
-$('#mcParts').addEventListener('click',function(e){var b=e.target.closest('[data-part]');if(!b)return;S.part=+b.dataset.part;mapDay();if(S.sel!=null)mapSel(curDay().items[S.sel])});
+/* 按「這段」：選中的站不在這段就先取消選取，不然 mapSel 會把圖切回那站所在的段（12-09 Leo：「我點白天 他不理我」） */
+$('#mcParts').addEventListener('click',function(e){var b=e.target.closest('[data-part]');if(!b)return;
+  var day=curDay();S.part=+b.dataset.part;
+  if(S.sel!=null&&!inPart(day,day.items[S.sel],S.part)){S.sel=null;$$('#list .cc.sel').forEach(function(c){c.classList.remove('sel')});syncInd()}
+  mapDay();mapSel(S.sel!=null?day.items[S.sel]:null)});
 $('#mcList').addEventListener('click',function(e){
   var o=e.target.closest('button[data-ov]');
   if(o){var t=D.ov.filter(function(x){return x.name===o.dataset.ov})[0];if(t&&MAP)MAP.flyTo([t.lat,t.lng],12,{duration:.6});return}
