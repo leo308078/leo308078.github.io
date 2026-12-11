@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
 <name>曼谷獨旅 2027</name>
-<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・迪士尼下雪 ➜ 泰拳 ➜ 考山路</name>
+<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・船麵街 ➜ 迪士尼下雪 ➜ 泰拳 ➜ 考山路</name>
 <Placemark><name>📍 桃園機場 T1</name><description>https://maps.google.com/?cid=9944516550051206950</description><Point><coordinates>121.237503,25.081425,0</coordinates></Point></Placemark>
 <Placemark><name>📍 蘇凡納布機場</name><description>https://maps.google.com/?cid=1300723721569663495</description><Point><coordinates>100.746869,13.681897,0</coordinates></Point></Placemark>
 <Placemark><name>🏨 Maitria Hotel Sukhumvit 18</name><description>https://maps.google.com/?cid=10894682139919858603</description><Point><coordinates>100.562592,13.732887,0</coordinates></Point></Placemark>
+<Placemark><name>📍 勝利紀念碑站</name><description>https://maps.google.com/?cid=6847082686519754253</description><Point><coordinates>100.537085,13.762793,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 船麵街</name><description>https://maps.google.com/?cid=15623229861222893705</description><Point><coordinates>100.539598,13.765698,0</coordinates></Point></Placemark>
 <Placemark><name>📍 吉祥天女神壇</name><description>https://maps.google.com/?cid=17856267111585387664</description><Point><coordinates>100.540571,13.744769,0</coordinates></Point></Placemark>
 <Placemark><name>📍 CentralWorld</name><description>https://maps.google.com/?cid=14171986354817230340</description><Point><coordinates>100.539149,13.746534,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Rajadamnern 拳場</name><description>https://maps.google.com/?cid=3687484450862611987</description><Point><coordinates>100.508795,13.760994,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 考山路</name><description>https://maps.google.com/?cid=4663227253779965814</description><Point><coordinates>100.497258,13.758921,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day2 1/3 (日) 週末市集 ➜ Ari 咖啡 ➜ EM 百貨區 ➜ 嘟嘟車小吃團</name>
+<Placemark><name>📍 Hey Coffee</name><description>https://maps.google.com/?cid=3583160275955570212</description><Point><coordinates>100.560911,13.736923,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ 洽圖洽週末市集</name><description>https://maps.google.com/?cid=10516346959717498187</description><Point><coordinates>100.550425,13.799781,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Or Tor Kor 市場</name><description>https://maps.google.com/?cid=17253357789056184182</description><Point><coordinates>100.547533,13.797128,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Café Amazon 旗艦店 Ari</name><description>https://maps.google.com/?cid=18090881531621756011</description><Point><coordinates>100.544544,13.778945,0</coordinates></Point></Placemark>
@@ -48,11 +51,13 @@
 <Placemark><name>🍴 Nai Ek 粿卷湯</name><description>https://maps.google.com/?cid=7584758512616911578</description><Point><coordinates>100.509937,13.740105,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Lebua 頂樓酒吧</name><description>https://maps.google.com/?cid=6421553283667762893</description><Point><coordinates>100.516881,13.721423,0</coordinates></Point></Placemark>
 </Folder>
-<Folder><name>Day5 1/6 (三) Cloud 11 空中公園 ➜ 機場 ➜ 回家</name>
+<Folder><name>Day5 1/6 (三) Cloud 11 ➜ Warehouse 30 ➜ Asiatique 河畔夜市 ➜ 半夜飛回家</name>
 <Placemark><name>☕ Sound Pop Coffee</name><description>https://maps.google.com/?cid=7241928990379879405</description><Point><coordinates>100.555965,13.739169,0</coordinates></Point></Placemark>
 <Placemark><name>🏨 Maitria Hotel Sukhumvit 18</name><description>https://maps.google.com/?cid=10894682139919858603</description><Point><coordinates>100.562592,13.732887,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Punnawithi 站</name><description>https://maps.google.com/?cid=10986020270710744010</description><Point><coordinates>100.608987,13.689267,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Cloud 11</name><description>https://maps.google.com/?cid=1842040243637187167</description><Point><coordinates>100.610188,13.684371,0</coordinates></Point></Placemark>
+<Placemark><name>☕ Warehouse 30</name><description>https://maps.google.com/?cid=2560398364304799646</description><Point><coordinates>100.514585,13.728367,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ Asiatique</name><description>https://maps.google.com/?cid=14690685404681730134</description><Point><coordinates>100.503267,13.704419,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Terminal 21 Asok</name><description>https://maps.google.com/?cid=3711935229154595705</description><Point><coordinates>100.560406,13.737963,0</coordinates></Point></Placemark>
 <Placemark><name>📍 蘇凡納布機場</name><description>https://maps.google.com/?cid=1300723721569663495</description><Point><coordinates>100.746869,13.681897,0</coordinates></Point></Placemark>
 <Placemark><name>📍 桃園機場 T1</name><description>https://maps.google.com/?cid=9944516550051206950</description><Point><coordinates>121.237503,25.081425,0</coordinates></Point></Placemark>
