@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<meta name="book-version" content="4d58c3d773">
+<meta name="book-version" content="ef3d705c82">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -162,7 +162,7 @@ function drawMap(){lay.clearLayers();M=[];const v=VS[V];L.polyline(v.pins.map(p=
  v.pins.forEach((p,k)=>{const m=L.marker(p.ll,{icon:icon(k,false),title:p.m,alt:p.m}).addTo(lay);m.bindTooltip(p.m,{permanent:true,direction:'right',offset:[15,0],className:'nm'});m.on('click',()=>{const i=v.st.findIndex(s=>s.k===k+1);if(i>=0)go(i)});M.push(m)});
  const b=v.near.length?v.near:v.pins.map(p=>p.ll);map.fitBounds(b,{padding:[34,34],maxZoom:16,animate:false});far()}
 const icon=(k,on)=>L.divIcon({className:'',html:`<div class="pin${on?' on':''}" style="--c:${COL[V]}">${k+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
-function focus(i,fly){const s=VS[V].st[i];M.forEach((m,k)=>{const on=s.k===k+1;if(on===!!m._on)return;m._on=on;const e=m.getElement();e&&e.firstChild.classList.toggle('on',on);m.setZIndexOffset(on?1000:0);const t=m.getTooltip();t&&t.getElement()&&t.getElement().classList.toggle('sel',on)});tidy();
+function focus(i,fly){const s=VS[V].st[i];M.forEach((m,k)=>{const on=s.k===k+1;if(on===!!m._hl)return;m._hl=on;const e=m.getElement();e&&e.firstChild.classList.toggle('on',on);m.setZIndexOffset(on?1000:0);const t=m.getTooltip();t&&t.getElement()&&t.getElement().classList.toggle('sel',on)});tidy();
  const Z=s.k?zone(VS[V].pins[s.k-1].ll):{};ZN=Z.z||null;tint();const ze=$('#zone');
  if(s.k&&AR.length){ze.style.setProperty('--k',Z.z?Z.z.c:'#22303a');ze.innerHTML=Z.z?`<b>${Z.z.n}</b>${Z.by}${Z.z.like?'　像'+Z.z.like:''}`:`<b>${VS[V].pins[s.k-1].t}</b>　在市中心外面`}else ze.innerHTML='';
  if(s.k){$('#tip').textContent='';const ll=VS[V].pins[s.k-1].ll,z=Math.max(15.25,Math.min(map.getZoom(),17.5));const d=map.distance(ll,map.getCenter())/(map.getBounds().getNorthEast().distanceTo(map.getBounds().getSouthWest())||1);fly&&d<1.2&&!matchMedia('(prefers-reduced-motion:reduce)').matches?map.setView(ll,z,{animate:true,duration:.35}):map.setView(ll,z,{animate:false})}
@@ -179,7 +179,7 @@ function mark(i,scroll){I=i;const s=VS[V].st[i];document.querySelectorAll('.st')
  if(scroll){const L=$('#list'),e=L.querySelector(`[data-i="${i}"]`);L.scrollTo({top:e.offsetTop-(innerWidth>899?L.clientHeight*.22:6),behavior:'smooth'})}}
 /* ---------- 一起跳：影片、地圖、行程 ---------- */
 function go(i){const s=VS[V].st[i];jump=Date.now();hand=0;mark(i,true);focus(i,true);history.replaceState(null,'',`#${VS[V].id}-${s.s}`);play(VS[V].id,s.s);
- clearTimeout(go.t);$('#vt').textContent='';go.t=setTimeout(()=>{const z=ready?P.getPlayerState():-1;if(z!==1&&z!==3)$('#vt').textContent='沒有自己播的話，點一下影片'},3500)}
+ clearTimeout(go.t);$('#vt').textContent='';go.t=setTimeout(()=>{const z=ready?P.getPlayerState():-1;if(z!==1&&z!==3)$('#vt').textContent='有廣告就等它播完；沒在動就點一下影片'},3500)}
 function play(id,s){want={id,s};if(!ready)return;const cur=P.getVideoData&&P.getVideoData().video_id;if(cur===id&&P.getPlayerState()!==5&&P.getPlayerState()!==-1){P.seekTo(s,true);P.playVideo()}else P.loadVideoById({videoId:id,startSeconds:s})}
 function pick(v,s){V=v;I=-1;keep('ay-v',VS[v].id);document.querySelectorAll('#vs button').forEach((b,k)=>{b.classList.toggle('on',k===v);b.setAttribute('aria-pressed',k===v)});const b=$('#vs .on');$('#vs').scrollTo({left:b.offsetLeft-60,behavior:'smooth'});
  drawList();drawMap();$('#list').scrollTop=0;let i=0;if(s!=null){VS[v].st.forEach((x,k)=>{if(x.s<=s)i=k});mark(i,true);focus(i,false)}else mark(0,false);
