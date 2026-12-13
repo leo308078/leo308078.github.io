@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
 <name>曼谷獨旅 2027</name>
-<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・船麵街 ➜ 睡 2 小時半 ➜ 迪士尼下雪 ➜ 唐人街</name>
+<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・船麵街 ➜ 睡 2 小時半 ➜ 迪士尼下雪 ➜ 王權大樓夜景</name>
 <Placemark><name>📍 桃園機場 T1</name><description>https://maps.google.com/?cid=9944516550051206950</description><Point><coordinates>121.237503,25.081425,0</coordinates></Point></Placemark>
 <Placemark><name>📍 蘇凡納布機場</name><description>https://maps.google.com/?cid=1300723721569663495</description><Point><coordinates>100.746869,13.681897,0</coordinates></Point></Placemark>
 <Placemark><name>🏨 Vib Sanam Pao</name><description>https://maps.google.com/?cid=15451488501613447570</description><Point><coordinates>100.542048,13.773045,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Ruathong 船麵</name><description>https://maps.google.com/?cid=10102067303692698210</description><Point><coordinates>100.539445,13.765805,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 勝利紀念碑站</name><description>https://maps.google.com/?cid=6847082686519754253</description><Point><coordinates>100.537085,13.762793,0</coordinates></Point></Placemark>
+<Placemark><name>☕ Coffee Smitr</name><description>https://maps.google.com/?cid=8885224021845682233</description><Point><coordinates>100.542387,13.772724,0</coordinates></Point></Placemark>
 <Placemark><name>📍 CentralWorld</name><description>https://maps.google.com/?cid=14171986354817230340</description><Point><coordinates>100.539149,13.746534,0</coordinates></Point></Placemark>
-<Placemark><name>🍴 耀華力路</name><description>https://maps.google.com/?cid=6369365766619019010</description><Point><coordinates>100.512935,13.737379,0</coordinates></Point></Placemark>
-<Placemark><name>🍴 Nai Ek 粿卷湯</name><description>https://maps.google.com/?cid=7584758512616911578</description><Point><coordinates>100.509937,13.740105,0</coordinates></Point></Placemark>
+<Placemark><name>📍 BEANS CentralWorld</name><description>https://maps.google.com/?cid=8301842545699059119</description><Point><coordinates>100.539519,13.746215,0</coordinates></Point></Placemark>
+<Placemark><name>📍 Chong Nonsi 站</name><description>https://maps.google.com/?cid=8871516445952522738</description><Point><coordinates>100.529430,13.723730,0</coordinates></Point></Placemark>
+<Placemark><name>📍 Mahanakhon 天空步道</name><description>https://maps.google.com/?cid=15044875529869966785</description><Point><coordinates>100.528477,13.724011,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day2 1/3 (日) 週末市集 ➜ Ari 咖啡 ➜ EM 百貨區 ➜ 嘟嘟車小吃團</name>
+<Placemark><name>☕ Coffee Smitr</name><description>https://maps.google.com/?cid=8885224021845682233</description><Point><coordinates>100.542387,13.772724,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Sanam Pao 站</name><description>https://maps.google.com/?cid=16029831715970305910</description><Point><coordinates>100.542103,13.772642,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ 洽圖洽週末市集</name><description>https://maps.google.com/?cid=10516346959717498187</description><Point><coordinates>100.550425,13.799781,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Or Tor Kor 市場</name><description>https://maps.google.com/?cid=17253357789056184182</description><Point><coordinates>100.547533,13.797128,0</coordinates></Point></Placemark>
@@ -25,6 +28,7 @@
 <Placemark><name>🍴 Banthat Thong 美食街</name><description>https://maps.google.com/?cid=8902780446651406030</description><Point><coordinates>100.523392,13.745412,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day3 1/4 (一) 大皇宮 ➜ 臥佛寺 ➜ 鄭王廟 ➜ ICONSIAM ➜ 晚餐船</name>
+<Placemark><name>☕ Good mood Cafe</name><description>https://maps.google.com/?cid=9285268815458809364</description><Point><coordinates>100.542576,13.773109,0</coordinates></Point></Placemark>
 <Placemark><name>📍 大皇宮</name><description>https://maps.google.com/?cid=3056950040631135297</description><Point><coordinates>100.491576,13.749856,0</coordinates></Point></Placemark>
 <Placemark><name>📍 臥佛寺</name><description>https://maps.google.com/?cid=9076048512320389678</description><Point><coordinates>100.492773,13.746424,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Eat Sight Story Deck</name><description>https://maps.google.com/?cid=3776258207033326526</description><Point><coordinates>100.490952,13.745267,0</coordinates></Point></Placemark>
@@ -34,10 +38,12 @@
 <Placemark><name>📍 鄭王廟</name><description>https://maps.google.com/?cid=13002499151336115381</description><Point><coordinates>100.488967,13.743764,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ HAUS NOWHERE</name><description>https://maps.google.com/?cid=7273785120757920037</description><Point><coordinates>100.510629,13.726217,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ ICONSIAM</name><description>https://maps.google.com/?cid=1612497051803357940</description><Point><coordinates>100.510367,13.726813,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ 星巴克 ICONSIAM</name><description>https://maps.google.com/?cid=9824688018772385565</description><Point><coordinates>100.510875,13.726876,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ SOOKSIAM</name><description>https://maps.google.com/?cid=274701984452734622</description><Point><coordinates>100.509568,13.726409,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Princess 晚餐船</name><description>https://maps.google.com/?cid=8677010492152050287</description><Point><coordinates>100.511775,13.727569,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day4 1/5 (二) 按摩 ➜ 空中花園百貨 ➜ 嵩越路咖啡 ➜ 唐人街粿卷湯 ➜ 泰拳 ➜ 考山路</name>
+<Placemark><name>☕ Coffee Smitr</name><description>https://maps.google.com/?cid=8885224021845682233</description><Point><coordinates>100.542387,13.772724,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Nikko 按摩</name><description>https://maps.google.com/?cid=16949741449381850976</description><Point><coordinates>100.539150,13.759984,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Parkside Market</name><description>https://maps.google.com/?cid=13723781677425287875</description><Point><coordinates>100.537907,13.728603,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Dusit Central Park</name><description>https://maps.google.com/?cid=3206191636904555519</description><Point><coordinates>100.537556,13.728760,0</coordinates></Point></Placemark>
@@ -45,6 +51,7 @@
 <Placemark><name>📍 Wat Mangkon 站</name><description>https://maps.google.com/?cid=14573442862034429041</description><Point><coordinates>100.510210,13.742040,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Song Wat Coffee Roasters</name><description>https://maps.google.com/?cid=1231426595683538115</description><Point><coordinates>100.506656,13.739147,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Song Wat 路</name><description>https://maps.google.com/?cid=16037746398731051876</description><Point><coordinates>100.508979,13.737313,0</coordinates></Point></Placemark>
+<Placemark><name>☕ The Coffee Store</name><description>https://maps.google.com/?cid=15381427869434952364</description><Point><coordinates>100.513828,13.735634,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 忍者豬肉丸麵</name><description>https://maps.google.com/?cid=6408716549384112737</description><Point><coordinates>100.505731,13.739009,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 FV 福味</name><description>https://maps.google.com/?cid=15781701417753336480</description><Point><coordinates>100.506300,13.738847,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Rong Klan Nuea 牛肉麵</name><description>https://maps.google.com/?cid=10329128111689923723</description><Point><coordinates>100.507629,13.738074,0</coordinates></Point></Placemark>
@@ -61,7 +68,9 @@
 <Placemark><name>📍 Punnawithi 站</name><description>https://maps.google.com/?cid=10986020270710744010</description><Point><coordinates>100.608987,13.689267,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Cloud 11</name><description>https://maps.google.com/?cid=1842040243637187167</description><Point><coordinates>100.610188,13.684371,0</coordinates></Point></Placemark>
 <Placemark><name>📍 吉祥天女神壇</name><description>https://maps.google.com/?cid=17856267111585387664</description><Point><coordinates>100.540571,13.744769,0</coordinates></Point></Placemark>
+<Placemark><name>📍 UNO Coffee</name><description>https://maps.google.com/?cid=13906404365272041078</description><Point><coordinates>100.541849,13.744031,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Siam Paragon</name><description>https://maps.google.com/?cid=11476178565854079331</description><Point><coordinates>100.534779,13.746130,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ 手標 Siam Paragon</name><description>https://maps.google.com/?cid=5288773658860143611</description><Point><coordinates>100.534893,13.746196,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Siam Center</name><description>https://maps.google.com/?cid=11650808064083583788</description><Point><coordinates>100.532678,13.746279,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ O.D.S. 文創選物</name><description>https://maps.google.com/?cid=4871569217307895145</description><Point><coordinates>100.531469,13.746329,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Siam Discovery</name><description>https://maps.google.com/?cid=1826683215596908818</description><Point><coordinates>100.531345,13.746829,0</coordinates></Point></Placemark>
