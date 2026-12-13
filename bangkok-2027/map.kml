@@ -5,7 +5,7 @@
 <Placemark><name>📍 桃園機場 T1</name><description>https://maps.google.com/?cid=9944516550051206950</description><Point><coordinates>121.237503,25.081425,0</coordinates></Point></Placemark>
 <Placemark><name>📍 蘇凡納布機場</name><description>https://maps.google.com/?cid=1300723721569663495</description><Point><coordinates>100.746869,13.681897,0</coordinates></Point></Placemark>
 <Placemark><name>🏨 Vib Sanam Pao</name><description>https://maps.google.com/?cid=15451488501613447570</description><Point><coordinates>100.542048,13.773045,0</coordinates></Point></Placemark>
-<Placemark><name>🍴 船麵街</name><description>https://maps.google.com/?cid=15623229861222893705</description><Point><coordinates>100.539598,13.765698,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 Ruathong 船麵</name><description>https://maps.google.com/?cid=10102067303692698210</description><Point><coordinates>100.539445,13.765805,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 勝利紀念碑站</name><description>https://maps.google.com/?cid=6847082686519754253</description><Point><coordinates>100.537085,13.762793,0</coordinates></Point></Placemark>
 <Placemark><name>📍 CentralWorld</name><description>https://maps.google.com/?cid=14171986354817230340</description><Point><coordinates>100.539149,13.746534,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 耀華力路</name><description>https://maps.google.com/?cid=6369365766619019010</description><Point><coordinates>100.512935,13.737379,0</coordinates></Point></Placemark>
@@ -45,6 +45,9 @@
 <Placemark><name>📍 Wat Mangkon 站</name><description>https://maps.google.com/?cid=14573442862034429041</description><Point><coordinates>100.510210,13.742040,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Song Wat Coffee Roasters</name><description>https://maps.google.com/?cid=1231426595683538115</description><Point><coordinates>100.506656,13.739147,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Song Wat 路</name><description>https://maps.google.com/?cid=16037746398731051876</description><Point><coordinates>100.508979,13.737313,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 忍者豬肉丸麵</name><description>https://maps.google.com/?cid=6408716549384112737</description><Point><coordinates>100.505731,13.739009,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 FV 福味</name><description>https://maps.google.com/?cid=15781701417753336480</description><Point><coordinates>100.506300,13.738847,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 Rong Klan Nuea 牛肉麵</name><description>https://maps.google.com/?cid=10329128111689923723</description><Point><coordinates>100.507629,13.738074,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 誠意粿卷湯</name><description>https://maps.google.com/?cid=6383324083296533095</description><Point><coordinates>100.509198,13.740617,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 耀華力路</name><description>https://maps.google.com/?cid=6369365766619019010</description><Point><coordinates>100.512935,13.737379,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Nai Ek 粿卷湯</name><description>https://maps.google.com/?cid=7584758512616911578</description><Point><coordinates>100.509937,13.740105,0</coordinates></Point></Placemark>
