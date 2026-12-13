@@ -66,7 +66,7 @@ a{color:inherit}
 .now button:disabled{opacity:.35;cursor:default}
 .mapw{position:relative;min-height:0}
 #map{position:absolute;inset:0;background:#e9e3d4}
-.leaflet-tile-pane{filter:sepia(.28) brightness(1.02)}.st-t{filter:saturate(.35) brightness(1.08) contrast(.9);opacity:.85!important}
+#map{background:#f6edd6!important}.leaflet-tile-pane{opacity:.8}.st-t{opacity:.62!important}
 .sta{position:absolute;left:8px;top:-9px;white-space:nowrap;font:700 12px/1.2 "Noto Sans TC",sans-serif;color:var(--ink);background:rgba(255,253,248,.9);padding:2px 5px;border-radius:3px}.sta.l{left:auto;right:9px}
 .rv{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#3f6f99;font:900 14px "Noto Serif TC",serif;letter-spacing:.3em}
 .hm b{position:absolute;transform:translate(-50%,-50%);font-size:27px;line-height:1;color:#e0a100;-webkit-text-stroke:1.5px #22303a;paint-order:stroke}.hm i{position:absolute;right:14px;top:-9px;white-space:nowrap;font:700 12.5px/1.2 "Noto Sans TC",sans-serif;background:var(--ink);color:#fff;padding:3px 7px;border-radius:3px}
@@ -125,10 +125,10 @@ const VS=[{"id":"9zAPuaOS3jg","sh":"朱拉隆功美食街","d":"2025-12-03","len
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let V=0,I=-1,P=null,ready=false,want=null,hand=0,jump=0,first=true;
 /* ---------- 地圖 ---------- */
-const map=L.map('map',{zoomSnap:.25,zoomControl:innerWidth>899,attributionControl:true}).setView([13.745,100.54],12);map.attributionControl.setPrefix('');
+const map=L.map('map',{preferCanvas:true,renderer:L.canvas({padding:.4}),zoomSnap:.25,zoomControl:innerWidth>899,attributionControl:true}).setView([13.745,100.54],12);map.attributionControl.setPrefix('');
 /* 底圖跟導覽書同一張：拉遠淺色、拉近有路名；河、捷運線、站名自己畫 */
 const tu=n=>`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`,ta='Tiles © Esri｜© OpenStreetMap',T1=L.tileLayer(tu('Canvas/World_Light_Gray_Base'),{maxZoom:18,maxNativeZoom:16,attribution:ta}).addTo(map),T2=L.tileLayer(tu('World_Street_Map'),{maxZoom:18,className:'st-t',attribution:ta});
-const tile=()=>{const s=map.getZoom()>=13.6||!BM;if(s!==map.hasLayer(T2))s?T2.addTo(map):map.removeLayer(T2)};map.on('zoomend',tile);tile();
+const tile=()=>{const s=map.getZoom()>=13.6||!BM;if(s===map.hasLayer(T2))return;if(s){T2.addTo(map);map.removeLayer(T1)}else{T1.addTo(map);map.removeLayer(T2)}};map.on('zoomend',tile);tile();
 const stS=L.layerGroup(),SN=[];
 if(BM){(BM.water||[]).forEach(w=>L.polygon(w,{weight:1,color:'#7fb0d6',fillColor:'#9cc5e4',fillOpacity:.9,interactive:false}).addTo(map));
  if(BM.river)L.marker(BM.river.ll,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="rv" style="transform:translate(-50%,-50%) rotate(${BM.river.rot||0}deg)">${BM.river.n}</span>`,iconSize:[0,0]})}).addTo(map)}
@@ -147,21 +147,25 @@ rail();
 /* 在哪一區：圈裡面就算；圈外 900 公尺內算旁邊 */
 function zone(ll){let z=AR.find(a=>inside(ll,a.poly)),by='';if(!z){const d=AR.map(a=>[Math.min(...a.P.getLatLngs()[0].map(q=>map.distance(q,ll))),a]).sort((x,y)=>x[0]-y[0])[0];if(d&&d[0]<900){z=d[1];by='旁邊'}}return {z,by}}
 let lay=L.layerGroup().addTo(map),M=[];
-const far=()=>{$('#map').classList.toggle('far',map.getZoom()<14.5);$('#map').classList.toggle('near',map.getZoom()>=14.75);tidy()};map.on('zoomend moveend',far);
+const far=()=>{$('#map').classList.toggle('far',map.getZoom()<14.5);$('#map').classList.toggle('near',map.getZoom()>=14.75);tidy()};map.on('moveend',far);
 /* 店名字牌疊到就收起來：選到的那間永遠留著 */
-function tidy(){const box=[],hit=r=>box.some(b=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top),T=M.map(m=>m.getTooltip()&&m.getTooltip().getElement()).filter(Boolean);
- M.forEach(m=>{const e=m.getElement()&&m.getElement().querySelector('.pin');e&&box.push(e.getBoundingClientRect())});
- T.sort((a,b)=>b.classList.contains('sel')-a.classList.contains('sel')).forEach(e=>{e.style.visibility='';const q=e.getBoundingClientRect();if(!q.width)return;const ok=e.classList.contains('sel')||!hit(q);e.style.visibility=ok?'':'hidden';ok&&box.push(q)});
- const z=map.getZoom(),AB=[];AN.sort((a,b)=>(b.a===ZN)-(a.a===ZN)).forEach(o=>{const e=o.m.getElement()&&o.m.getElement().firstChild;if(!e)return;e.style.visibility='';const q=e.getBoundingClientRect();if(!q.width)return;const no=AB.some(b=>q.left<b.right&&q.right>b.left&&q.top<b.bottom&&q.bottom>b.top);e.style.visibility=no?'hidden':'';if(!no){AB.push(q);box.push(q)}});SN.sort((a,b)=>(b.x?1:0)-(a.x?1:0)).forEach(s=>{const e=s.m.getElement()&&s.m.getElement().firstChild;if(!e)return;e.style.visibility='';const q=e.getBoundingClientRect(),ok=(s.x?z>=11.5:z>=14)&&!hit(q);e.style.visibility=ok?'':'hidden';ok&&box.push(q)})}
+function tidy(){clearTimeout(tidy.t);tidy.t=setTimeout(tidy1,60)}
+function tidy1(){const z=map.getZoom(),W=map.getBounds().pad(.1),el=m=>m.getElement()&&m.getElement().firstChild,A=[],box=[];
+ const put=(e,p,free)=>e&&A.push({e,p,free});
+ M.forEach(m=>{const e=m.getElement();if(e&&W.contains(m.getLatLng())){put(e.firstChild,9);const t=m.getTooltip(),q=t&&t.getElement();if(q&&(z>=14.5||q.classList.contains('sel')))put(q,q.classList.contains('sel')?8:5)}});
+ if(z<14.75)AN.forEach(o=>W.contains(o.m.getLatLng())&&put(el(o.m),o.a===ZN?7:6,1));
+ SN.forEach(s=>{const e=el(s.m),ok=e&&W.contains(s.m.getLatLng())&&(s.x?z>=11.5:z>=14);if(ok)put(e,s.x?4:3);else if(e&&s.v!==0){e.style.visibility='hidden';s.v=0}if(ok)s.v=1});
+ A.forEach(o=>o.q=o.e.getBoundingClientRect());const AB=[],hit=(L,r)=>L.some(b=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top);
+ A.sort((a,b)=>b.p-a.p).forEach(o=>{const no=o.p>=8?false:o.free?hit(AB,o.q):hit(box,o.q);o.v=no?'hidden':'';if(!no){box.push(o.q);o.free&&AB.push(o.q)}});A.forEach(o=>{if(o.e.style.visibility!==o.v)o.e.style.visibility=o.v})}
 new ResizeObserver(()=>map.invalidateSize()).observe($('#map'));
 function drawMap(){lay.clearLayers();M=[];const v=VS[V];L.polyline(v.pins.map(p=>p.ll),{color:COL[V],weight:3,opacity:.65,dashArray:'2 8',lineCap:'round'}).addTo(lay);
  v.pins.forEach((p,k)=>{const m=L.marker(p.ll,{icon:icon(k,false),title:p.m,alt:p.m}).addTo(lay);m.bindTooltip(p.m,{permanent:true,direction:'right',offset:[15,0],className:'nm'});m.on('click',()=>{const i=v.st.findIndex(s=>s.k===k+1);if(i>=0)go(i)});M.push(m)});
  const b=v.near.length?v.near:v.pins.map(p=>p.ll);map.fitBounds(b,{padding:[34,34],maxZoom:16,animate:false});far()}
 const icon=(k,on)=>L.divIcon({className:'',html:`<div class="pin${on?' on':''}" style="--c:${COL[V]}">${k+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
-function focus(i,fly){const s=VS[V].st[i];M.forEach((m,k)=>{const on=s.k===k+1;m.setIcon(icon(k,on));m.setZIndexOffset(on?1000:0);const t=m.getTooltip();t&&t.getElement()&&t.getElement().classList.toggle('sel',on)});
+function focus(i,fly){const s=VS[V].st[i];M.forEach((m,k)=>{const on=s.k===k+1;if(on===!!m._on)return;m._on=on;const e=m.getElement();e&&e.firstChild.classList.toggle('on',on);m.setZIndexOffset(on?1000:0);const t=m.getTooltip();t&&t.getElement()&&t.getElement().classList.toggle('sel',on)});tidy();
  const Z=s.k?zone(VS[V].pins[s.k-1].ll):{};ZN=Z.z||null;tint();const ze=$('#zone');
  if(s.k&&AR.length){ze.style.setProperty('--k',Z.z?Z.z.c:'#22303a');ze.innerHTML=Z.z?`<b>${Z.z.n}</b>${Z.by}${Z.z.like?'　像'+Z.z.like:''}`:`<b>${VS[V].pins[s.k-1].t}</b>　在市中心外面`}else ze.innerHTML='';
- if(s.k){$('#tip').textContent='';const ll=VS[V].pins[s.k-1].ll,z=Math.max(15.25,Math.min(map.getZoom(),17.5));fly&&!matchMedia('(prefers-reduced-motion:reduce)').matches?map.flyTo(ll,z,{duration:.9}):map.setView(ll,z,{animate:false})}
+ if(s.k){$('#tip').textContent='';const ll=VS[V].pins[s.k-1].ll,z=Math.max(15.25,Math.min(map.getZoom(),17.5));const d=map.distance(ll,map.getCenter())/(map.getBounds().getNorthEast().distanceTo(map.getBounds().getSouthWest())||1);fly&&d<1.2&&!matchMedia('(prefers-reduced-motion:reduce)').matches?map.setView(ll,z,{animate:true,duration:.35}):map.setView(ll,z,{animate:false})}
  else $('#tip').textContent=s.un?'這攤影片沒拍到店名，地圖上沒有':'這一段沒有固定地點'}
 /* ---------- 行程 ---------- */
 const row=(l,t)=>t?`<p><span class="l">${l}</span>${t}</p>`:'';
