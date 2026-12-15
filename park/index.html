@@ -39,6 +39,8 @@ form{display:flex;gap:8px}
 .pp{margin-top:2px;background:#fff;color:var(--ink);font:800 11px/15px -apple-system,sans-serif;padding:0 4px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
 .money{margin:8px 0 0;font-size:16px}.money b{font-size:20px}.money small{color:var(--mute);font-size:13px}
 .money.none{font-size:14px;color:var(--mute)}
+.avl{margin:8px 0 0;font-size:16px;color:var(--good)}.avl b{font-size:20px}.avl small{color:var(--mute);font-size:13px}
+.avl.full{color:#b91c1c}
 .it .t span em{font-style:normal;font-weight:800;color:var(--ink)}
 .dest{font-size:26px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 #card{background:var(--card);border-radius:16px;margin-top:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line)}
@@ -88,7 +90,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:12px 2px 
   <section id="card" hidden></section>
   <div id="miss" hidden></div>
   <div id="list"></div>
-  <div class="foot">資料：Google 地圖（每間只讀得到 Google 列出的幾句評論，所以多半寫「評論沒講」）。走路分鐘是直線距離 × 1.25 估的。沒有即時空位。價錢：台北市用官方開放資料；其他地方是評論裡寫的，標「約」，以現場公告為準；查不到就寫查不到。</div>
+  <div class="foot">資料：Google 地圖（每間只讀得到 Google 列出的幾句評論，所以多半寫「評論沒講」）。走路分鐘是直線距離 × 1.25 估的。沒有即時空位。價錢：有官方資料的（交通部 TDX、台北市開放資料，多半是公有停車場）標「官方」，其他是評論裡寫的、標「約」，以現場公告為準；查不到就寫查不到。即時空位只有官方有提供的縣市才有（台北、桃園、台中；新竹目前沒有）。</div>
 </div>
 <script>
 (function(){
@@ -162,6 +164,7 @@ function renderCard(){
   var nextI=(S.sel+1)%S.lots.length;
   c.innerHTML='<div class="top"><div class="no" style="background:'+noColor(r.e)+'">'+(S.sel+1)+'</div><div class="nm">'+esc(r.n)+'</div><span class="tag '+r.e+'">'+LBL[r.e]+'</span></div>'+
     '<div class="meta">走路約 '+r.w+' 分（'+r.d+' 公尺）'+(r.r?'・★'+r.r+'（'+r.c+' 則）':'')+(r.open?'・'+esc(r.open):'')+'</div>'+
+    (r.av!=null?'<div class="avl'+(r.av===0?' full':'')+'">🅿️ '+(r.av===0?'<b>滿了</b>':'剩 <b>'+r.av+'</b> 位'+(r.tot?'／'+r.tot:''))+' <small>（官方即時，'+esc(r.avt||'')+' 的資料）</small></div>':'')+
     '<div class="why">'+esc(r.why||"")+(r.src?' <small>— 根據：'+esc(r.src)+'</small>':'')+'</div>'+q+
     money(r)+
     '<a class="nav" data-app href="'+navHref(r)+'">🚗 導航到這裡</a>'+
@@ -170,12 +173,12 @@ function renderCard(){
   var n=$("#next");if(n)n.onclick=function(){pick(nextI);window.scrollTo({top:$("#card").offsetTop-8,behavior:"smooth"})};
 }
 function money(r){
-  if(r.ph&&r.psrc==="官方")return'<div class="money">💰 每小時 <b>'+r.ph+'</b> 元 <small>（台北市官方資料：'+esc(r.po||"")+'）</small></div>';
+  if(r.ph&&r.psrc==="官方")return'<div class="money">💰 每小時 <b>'+r.ph+'</b> 元 <small>（官方資料：'+esc(r.po||"")+'）</small></div>';
   if(r.ph)return'<div class="money">💰 每小時約 <b>'+r.ph+'</b> 元 <small>（評論說：「'+esc(r.p||"")+'」，不是官方價）</small></div>';
-  if(r.po)return'<div class="money">💰 <small>台北市官方資料：'+esc(r.po)+'</small></div>';
+  if(r.po)return'<div class="money">💰 <small>官方資料：'+esc(r.po)+'</small></div>';
   return'<div class="money none">💰 查不到價錢'+(r.read?'（評論沒人寫）':'（還在讀評論）')+'</div>';
 }
-function item(r,i){return'<div class="it'+(i===S.sel?" sel":"")+'" data-i="'+i+'"><div class="no" style="background:'+noColor(r.e)+'">'+(i+1)+'</div><div class="t"><b>'+esc(r.n)+'</b><span>'+LBL[r.e]+'・走路 '+r.w+' 分'+(r.ph?'・<em>$'+r.ph+'/時</em>':'')+(r.r?'・★'+r.r+'（'+r.c+'）':'')+'</span></div></div>'}
+function item(r,i){return'<div class="it'+(i===S.sel?" sel":"")+'" data-i="'+i+'"><div class="no" style="background:'+noColor(r.e)+'">'+(i+1)+'</div><div class="t"><b>'+esc(r.n)+'</b><span>'+LBL[r.e]+'・走路 '+r.w+' 分'+(r.ph?'・<em>$'+r.ph+'/時</em>':'')+(r.av!=null?(r.av===0?'・<em style="color:#b91c1c">滿了</em>':'・剩 '+r.av+' 位'):'')+(r.r?'・★'+r.r+'（'+r.c+'）':'')+'</span></div></div>'}
 function renderList(){
   var g=[],o=[],b=[];S.lots.forEach(function(r,i){(r.e==="good"?g:r.e==="bad"?b:o).push(item(r,i))});
   $("#list").innerHTML=(g.length?'<h3>好停（'+g.length+'）</h3>'+g.join(""):"")+(o.length?'<h3>普通・評論沒講清楚（'+o.length+'）</h3>'+o.join(""):"")+
@@ -185,7 +188,7 @@ function renderList(){
 }
 document.getElementById("list").addEventListener("click",function(e){var it=e.target.closest(".it");if(it)pick(+it.dataset.i)});
 /* 跟 a1 的 park.rank 一樣：好停先；同一級裡沒負評的先；再照走路分鐘（大型的算少走 3 分鐘） */
-function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.neg?1:0)-(b.neg?1:0))||((a.w-(a.big?3:0))-(b.w-(b.big?3:0)))||((a.ph||999)-(b.ph||999))||((b.c||0)-(a.c||0))})}
+function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.av===0?1:0)-(b.av===0?1:0))||((a.neg?1:0)-(b.neg?1:0))||((a.w-(a.big?3:0))-(b.w-(b.big?3:0)))||((a.ph||999)-(b.ph||999))||((b.c||0)-(a.c||0))})}
 var BIG=/百貨|購物|商場|廣場|Outlet|巨城|遠百|遠東|新光|SOGO|微風|好市多|Costco|家樂福|IKEA|轉運|高鐵|車站|醫院|公有|市政府|大樓|中心/;
 function setLots(ls,keepSel){
   var cur=S.lots[S.sel]&&S.lots[S.sel].id;
