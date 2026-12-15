@@ -126,7 +126,7 @@ function loadLeaflet(){
   document.head.appendChild(s);
 }
 function drawMap(){
-  if(!M||!S.dest)return;LAY.clearLayers();var pts=[[S.dest.lat,S.dest.lng]];
+  if(!M||!S.dest)return;M.invalidateSize(false);LAY.clearLayers();var pts=[[S.dest.lat,S.dest.lng]];
   L.marker([S.dest.lat,S.dest.lng],{icon:L.divIcon({className:"",html:'<div class="dest">★</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(LAY);
   S.lots.forEach(function(r,i){if(r.e==="bad"&&i!==S.sel)return;
     var m=L.marker([r.la,r.ln],{icon:L.divIcon({className:"",html:'<div class="pin '+r.e+(i===S.sel?" sel":"")+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:i===S.sel?1000:500-i}).addTo(LAY);
@@ -152,7 +152,7 @@ document.addEventListener("click",function(ev){
 function noColor(e){return e==="good"?"var(--good)":e==="bad"?"#9ca3af":"#d97706"}
 function pick(i){S.sel=i;$("#miss").hidden=true;renderCard();renderList();drawMap();}
 function renderCard(){
-  var r=S.lots[S.sel],c=$("#card");if(!r){c.hidden=true;return}
+  var r=S.lots[S.sel],c=$("#card");if(!r){c.hidden=true;return}c.hidden=false;
   var q=(r.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var nextI=(S.sel+1)%S.lots.length;
   c.innerHTML='<div class="top"><div class="no" style="background:'+noColor(r.e)+'">'+(S.sel+1)+'</div><div class="nm">'+esc(r.n)+'</div><span class="tag '+r.e+'">'+LBL[r.e]+'</span></div>'+
