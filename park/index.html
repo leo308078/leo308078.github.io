@@ -144,7 +144,7 @@ function price(r){return X(r).ph||r[3]}
 function avOf(r){var a=r[6]&&AV[r[6]];if(a)return a;var x=X(r);return x.av!=null?[x.av,x.tot,x.avt]:null}
 function loadAll(){if(!TOK)return;
   if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
-  api("all",{}).then(function(d){if(d&&d.rows){ls("pk_all",{t:Date.now(),rows:d.rows});
+  api("all",{}).then(function(d){if(d&&d.rows){ls("pk_all",{t:Date.now(),rows:d.rows});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
     var keep=ROWS.filter(function(r){return r._s});ROWS=d.rows.concat(keep);PK.rows=ROWS.length;draw();
     if(!S.dest&&/全台停車場/.test($("#status").textContent))status("")}}).catch(function(){if(!ROWS.length)status("連不到停車場資料，等 10 秒再打開一次")})}
 
@@ -207,7 +207,8 @@ function dot(r){
 M.on("moveend",draw);
 
 /* ---------- 即時空位：放大到 15 以上、畫面上有台北／桃園／台中的停車場才問（一分鐘最多一次） ---------- */
-var avT=0,LIVE={Taipei:1,Taoyuan:1,Taichung:1};
+var avT=0,LIVE={Taipei:1,Taoyuan:1,Taichung:1};      /* 有即時空位的縣市／來源：後端 /all 給的清單為準（12-16 起會越接越多） */
+(ls("pk_live")||[]).forEach(function(c){LIVE[c]=1});
 function wantAvail(vis){
   if(M.getZoom()<15||Date.now()-avT<60000||!TOK)return;
   var c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]])c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
