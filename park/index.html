@@ -199,7 +199,9 @@ function search(q,ll,quiet){
   var my=++S.seq,t=performance.now();S.judging=true;$("#miss").hidden=true;$("#cands").hidden=true;
   if(!quiet)status('<span class="spin"></span>找停車場中…');
   var p=ll?{lat:ll.lat,lng:ll.lng,name:ll.name}:{q:q};
-  return api("search",p).then(function(res){
+  var pre=!ll&&PRE[q];delete PRE[q];             /* 打字時已經先查了：直接用那一個 */
+  var call=pre?pre.catch(function(){return api("search",p)}):api("search",p);
+  return call.then(function(res){
     if(my!==S.seq)return;
     if(res.error){status(esc(res.error));S.judging=false;return}
     var t1=performance.now();PK.search.push({q:q,list:Math.round(t1-t)});
@@ -227,6 +229,14 @@ function search(q,ll,quiet){
   }).catch(function(e){if(my!==S.seq)return;S.judging=false;status("連不到查停車場的程式（"+esc(e.message||e)+"），等 10 秒再按一次「找」")});
 }
 $("#f").addEventListener("submit",function(e){e.preventDefault();var q=$("#q").value.trim();if(q){$("#q").blur();search(q)}});
+
+/* ---------- 邊打字邊先查：停 0.7 秒就先在背景查（中文選字中不送），按「找」時多半已經查完 ---------- */
+var PRE={},preT=null,composing=false;
+function schedulePre(){clearTimeout(preT);preT=setTimeout(function(){var q=$("#q").value.trim();
+  if(q.length<3||PRE[q]||!TOK||/^https?:/.test(q))return;PRE[q]=api("search",{q:q});PRE[q].catch(function(){delete PRE[q]})},700)}
+$("#q").addEventListener("compositionstart",function(){composing=true});
+$("#q").addEventListener("compositionend",function(){composing=false;schedulePre()});
+$("#q").addEventListener("input",function(e){if(!e.isComposing&&!composing)schedulePre()});
 
 /* ---------- 定位：先拿快的（舊位置、不精準）、馬上查；再拿精準的，差 150 公尺以上才重查 ---------- */
 $("#gps").addEventListener("click",function(){
