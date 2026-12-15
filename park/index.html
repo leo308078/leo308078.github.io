@@ -173,7 +173,8 @@ function renderList(){
   $("#warn").textContent="1.5 公里內沒有確定好停的。下面先列大型的、再照走路距離排，請看每間的標籤。";
 }
 document.getElementById("list").addEventListener("click",function(e){var it=e.target.closest(".it");if(it)pick(+it.dataset.i)});
-function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.neg?1:0)-(b.neg?1:0))||((a.big?0:1)-(b.big?0:1))||(a.w-b.w)})}
+/* 跟 a1 的 park.rank 一樣：好停先；同一級裡沒負評的先；再照走路分鐘（大型的算少走 3 分鐘） */
+function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.neg?1:0)-(b.neg?1:0))||((a.w-(a.big?3:0))-(b.w-(b.big?3:0)))||((b.c||0)-(a.c||0))})}
 var BIG=/百貨|購物|商場|廣場|Outlet|巨城|遠百|遠東|新光|SOGO|微風|好市多|Costco|家樂福|IKEA|轉運|高鐵|車站|醫院|公有|市政府|大樓|中心/;
 function setLots(ls,keepSel){
   var cur=S.lots[S.sel]&&S.lots[S.sel].id;
