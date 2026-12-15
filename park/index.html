@@ -224,7 +224,7 @@ function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil
 function money(r){var x=X(r);
   if(x.ph&&x.psrc==="官方")return'💰 每小時 <b>'+x.ph+'</b> 元 <small>（官方資料'+(x.po?"："+esc(x.po):"")+'）</small>';
   if(x.ph)return'💰 每小時約 <b>'+x.ph+'</b> 元 <small>（評論說'+(x.p?"：「"+esc(x.p)+"」":"")+'，不是官方價）</small>';
-  if(r[3])return'💰 每小時'+(r[5]==="評"?"約":"")+' <b>'+r[3]+'</b> 元 <small>（'+(r[5]==="官"?"官方資料":"評論說，不是官方價")+'）</small>';
+  if(r[3])return'💰 每小時'+(r[5]==="評"?"約":"")+' <b>'+r[3]+'</b> 元 <small>（'+(r[5]==="官"?"政府公開資料":r[5]==="業"?"業者官網公告":"評論說，不是官方價")+'）</small>';
   if(x.po)return'💰 <small>官方資料：'+esc(x.po)+'</small>';
   return'<small>💰 查不到價錢</small>';
 }
