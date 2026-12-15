@@ -98,7 +98,7 @@ details.lst summary{font-size:14px;color:var(--mute);cursor:pointer;padding:4px 
   <div id="status"></div>
 </div>
 <div id="bottom">
-  <button id="goNear" type="button">🚗 導航到這附近最推薦的</button>
+  <button id="goNear" type="button">🅿️ 找附近最推薦的</button>
   <div id="bar">
     <div id="price"><span>每小時</span><input id="pmax" type="range" min="20" max="130" step="10" value="130" aria-label="每小時最多幾元"><b id="pval">不限</b></div>
     <button id="goodOnly" type="button">只看好停</button>
@@ -281,8 +281,8 @@ function bestNear(){
 $("#goNear").addEventListener("click",function(){
   var r=bestNear();
   if(!r){status("這附近 1.2 公里內沒有符合的停車場：把地圖移過去，或把價錢滑桿拉高");return}
-  open(r);M.panTo([r[0],r[1]]);
-  var a=$("#card .nav");if(a)a.click();
+  /* 12-15 Leo：「你要先跳到那個點啊，我確認這停車場沒問題才點導航，或者開 Google 確認」→ 只跳過去、放大、打開卡片，不自動導航 */
+  open(r);M.setView([r[0],r[1]],Math.max(M.getZoom(),17));
 });
 
 /* ---------- 價錢滑桿、只看好停 ---------- */
