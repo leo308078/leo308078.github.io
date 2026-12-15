@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="停車">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>停車</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e1d8;--good:#15803d;--goodbg:#dcfce7;--ok:#a16207;--okbg:#fef3c7;--bad:#6b7280;--badbg:#eceae5;--blue:#1a73e8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:10px 14px 40px}
+form{display:flex;gap:8px}
+#q{flex:1;min-width:0;font-size:16px;padding:12px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#q:focus{outline:none;border-color:var(--blue)}
+.btn{border:0;border-radius:12px;font-size:16px;font-weight:700;padding:0 14px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.b-go{background:var(--ink);color:#fff}.b-gps{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:14px;color:var(--ink);white-space:nowrap;cursor:pointer}
+#status{font-size:14px;color:var(--mute);min-height:22px;margin:6px 2px}
+#status b{color:var(--ink)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#map{height:32vh;min-height:190px;border-radius:14px;background:#e9e6df;overflow:hidden;position:relative}
+#map .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.pin{width:26px;height:26px;border-radius:50%;color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pin.good{background:var(--good)}.pin.ok,.pin.unk{background:#d97706}.pin.bad{background:#9ca3af}
+.pin.sel{transform:scale(1.25);box-shadow:0 0 0 3px var(--blue)}
+.dest{font-size:26px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+#card{background:var(--card);border-radius:16px;margin-top:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line)}
+#card[hidden]{display:none}
+.top{display:flex;align-items:flex-start;gap:8px}
+.no{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;text-align:center;font:700 15px/28px sans-serif}
+.nm{flex:1;font-size:19px;font-weight:800;line-height:1.3}
+.tag{flex:none;font-size:13px;font-weight:800;padding:3px 9px;border-radius:99px}
+.tag.good{background:var(--goodbg);color:var(--good)}.tag.ok,.tag.unk{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.meta{color:var(--mute);font-size:14px;margin:6px 0 0}
+.why{margin:8px 0 0;font-size:15px}.why small{color:var(--mute)}
+.qt{margin:6px 0 0;font-size:14px;color:#374151;background:#f8f7f3;border-left:3px solid var(--line);padding:6px 9px;border-radius:0 8px 8px 0}
+.price{margin:6px 0 0;font-size:14px}
+.nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;background:var(--blue);color:#fff;text-decoration:none;font-size:19px;font-weight:800;border-radius:14px;min-height:58px;-webkit-tap-highlight-color:transparent}
+.nav:active{filter:brightness(.9)}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 .btn{flex:1;background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:15px;min-height:44px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+#warn{margin-top:10px;font-size:14px;background:var(--okbg);color:#713f12;border-radius:12px;padding:9px 11px}
+#warn[hidden]{display:none}
+#miss{margin-top:8px;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+#miss[hidden]{display:none}
+h3{font-size:14px;color:var(--mute);margin:16px 2px 6px;font-weight:700}
+.it{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:6px;cursor:pointer}
+.it.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.it .no{width:24px;height:24px;font-size:13px;line-height:24px}
+.it .t{flex:1;min-width:0}.it .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .t span{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:12px 2px 6px}
+#cands{margin-top:6px;font-size:14px;color:var(--mute)}#cands[hidden]{display:none}
+#cands .chip{margin:4px 4px 0 0;display:inline-block}
+.foot{margin-top:22px;font-size:12px;color:var(--mute);line-height:1.6}
+.leaflet-control-attribution{font-size:9px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="f" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search" placeholder="要去哪？地名、地址或貼 Google 地圖連結">
+    <button class="btn b-go" type="submit">找</button>
+    <button class="btn b-gps" type="button" id="gps" aria-label="用我現在的位置">📍</button>
+  </form>
+  <div id="chips"></div>
+  <div id="status"></div>
+  <div id="cands" hidden></div>
+  <div id="map"><div class="ph">輸入目的地，附近的停車場會標在這裡</div></div>
+  <div id="warn" hidden></div>
+  <section id="card" hidden></section>
+  <div id="miss" hidden></div>
+  <div id="list"></div>
+  <div class="foot">資料：Google 地圖（每間只讀得到 Google 列出的幾句評論，所以多半寫「評論沒講」）。走路分鐘是直線距離 × 1.25 估的。沒有即時空位。價錢只顯示評論原句，不是官方價。</div>
+</div>
+<script>
+(function(){
+"use strict";
+var T0=performance.now(), PK=window.__pk={open:0,search:[],nav:0};
+var FUNNEL="https://a1-flex-sniped.tail5bff67.ts.net:10000/park/base";
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var $=function(s){return document.querySelector(s)};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var url=new URL(location.href), TOK=url.searchParams.get("t")||ls("pk_t")||"";
+if(url.searchParams.get("t"))ls("pk_t",TOK);
+var BASE=ls("pk_base")||"";
+var S={dest:null,lots:[],sel:0,seq:0};
+var LBL={good:"好停",ok:"普通",unk:"判斷中",bad:"難停"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- 跟 a1 講話 ---------- */
+function discover(){return fetch(FUNNEL,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.base){BASE=j.base;ls("pk_base",BASE)}return BASE})}
+function api(path,params,retried){
+  var go=function(){
+    var qs=Object.keys(params||{}).filter(function(k){return params[k]!==""&&params[k]!=null}).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},30000);
+    return fetch(BASE+"/park/"+encodeURIComponent(TOK)+"/"+path+(qs?"?"+qs:""),{signal:ctl.signal,cache:"no-store"}).then(function(r){clearTimeout(tm);if(r.status>=500&&r.status!==502)throw new Error("down");return r.json()});
+  };
+  if(!BASE)return discover().then(go);
+  return go().catch(function(e){if(retried||e.name==="AbortError")throw e;return discover().then(function(){return api(path,params,true)})});
+}
+function warm(){if(TOK)api("ping",{}).catch(function(){})}
+
+/* ---------- 地圖（Leaflet 最後才載，不擋第一個畫面） ---------- */
+var M=null,LAY=null,mapQ=[];
+function loadLeaflet(){
+  var c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
+  var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.async=true;
+  s.onload=function(){M=L.map("map",{zoomControl:false,attributionControl:true}).setView([24.8,120.97],13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M);
+    LAY=L.layerGroup().addTo(M);var ph=$("#map .ph");if(ph)ph.remove();drawMap()};
+  document.head.appendChild(s);
+}
+function drawMap(){
+  if(!M||!S.dest)return;LAY.clearLayers();var pts=[[S.dest.lat,S.dest.lng]];
+  L.marker([S.dest.lat,S.dest.lng],{icon:L.divIcon({className:"",html:'<div class="dest">★</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(LAY);
+  S.lots.forEach(function(r,i){if(r.e==="bad"&&i!==S.sel)return;
+    var m=L.marker([r.la,r.ln],{icon:L.divIcon({className:"",html:'<div class="pin '+r.e+(i===S.sel?" sel":"")+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:i===S.sel?1000:500-i}).addTo(LAY);
+    m.on("click",function(){pick(i)});if(i<5)pts.push([r.la,r.ln])});
+  M.fitBounds(pts,{padding:[30,30],maxZoom:17,animate:false});
+}
+
+/* ---------- 導航：網址先寫在按鈕上，按下去不再等任何東西 ---------- */
+function navHref(r){var d=r.la+","+r.ln;
+  return IOS?"comgooglemapsurl://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"
+            :"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"}
+function placeHref(r){var h=(r.href||"").replace(/^https?:\/\//,"");return IOS&&h?"comgooglemapsurl://"+h:(r.href||"#")}
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest&&ev.target.closest("a[data-app]");if(!a)return;
+  PK.nav=performance.now();var left=false,g=function(){left=true};
+  window.addEventListener("pagehide",g,{once:true});window.addEventListener("blur",g,{once:true});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)left=true},{once:true});
+  setTimeout(function(){if(left||document.hidden)return;var r=S.lots[S.sel];if(!r)return;
+    $("#miss").hidden=false;$("#miss").innerHTML='沒跳出 Google 地圖 App？ <a href="comgooglemaps://?daddr='+r.la+","+r.ln+'&directionsmode=driving">換另一種開法</a>　·　<a href="https://www.google.com/maps/dir/?api=1&destination='+r.la+","+r.ln+'&travelmode=driving" target="_blank" rel="noopener">開網頁版</a>'},2500);
+},true);
+
+/* ---------- 畫面 ---------- */
+function noColor(e){return e==="good"?"var(--good)":e==="bad"?"#9ca3af":"#d97706"}
+function pick(i){S.sel=i;$("#miss").hidden=true;renderCard();renderList();drawMap();}
+function renderCard(){
+  var r=S.lots[S.sel],c=$("#card");if(!r){c.hidden=true;return}
+  var q=(r.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
+  var nextI=(S.sel+1)%S.lots.length;
+  c.innerHTML='<div class="top"><div class="no" style="background:'+noColor(r.e)+'">'+(S.sel+1)+'</div><div class="nm">'+esc(r.n)+'</div><span class="tag '+r.e+'">'+LBL[r.e]+'</span></div>'+
+    '<div class="meta">走路約 '+r.w+' 分（'+r.d+' 公尺）'+(r.r?'・★'+r.r+'（'+r.c+' 則）':'')+(r.open?'・'+esc(r.open):'')+'</div>'+
+    '<div class="why">'+esc(r.why||"")+(r.src?' <small>— 根據：'+esc(r.src)+'</small>':'')+'</div>'+q+
+    (r.p?'<div class="price">💰 評論說：「'+esc(r.p)+'」</div>':'')+
+    '<a class="nav" data-app href="'+navHref(r)+'">🚗 導航到這裡</a>'+
+    '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個（'+(nextI+1)+'）</button>':'')+
+    '<a class="btn" data-app href="'+placeHref(r)+'">看評論、照片</a></div>';
+  var n=$("#next");if(n)n.onclick=function(){pick(nextI);window.scrollTo({top:$("#card").offsetTop-8,behavior:"smooth"})};
+}
+function item(r,i){return'<div class="it'+(i===S.sel?" sel":"")+'" data-i="'+i+'"><div class="no" style="background:'+noColor(r.e)+'">'+(i+1)+'</div><div class="t"><b>'+esc(r.n)+'</b><span>'+LBL[r.e]+'・走路 '+r.w+' 分'+(r.r?'・★'+r.r+'（'+r.c+'）':'')+'</span></div></div>'}
+function renderList(){
+  var g=[],o=[],b=[];S.lots.forEach(function(r,i){(r.e==="good"?g:r.e==="bad"?b:o).push(item(r,i))});
+  $("#list").innerHTML=(g.length?'<h3>好停（'+g.length+'）</h3>'+g.join(""):"")+(o.length?'<h3>普通・評論沒講清楚（'+o.length+'）</h3>'+o.join(""):"")+
+    (b.length?'<details><summary>難停，不建議（'+b.length+'）</summary>'+b.join("")+'</details>':"");
+  var nGood=g.length;$("#warn").hidden=!(S.lots.length&&!nGood&&!S.judging);
+  $("#warn").textContent="1.5 公里內沒有確定好停的。下面先列大型的、再照走路距離排，請看每間的標籤。";
+}
+document.getElementById("list").addEventListener("click",function(e){var it=e.target.closest(".it");if(it)pick(+it.dataset.i)});
+function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.big?0:1)-(b.big?0:1))||(a.w-b.w)})}
+var BIG=/百貨|購物|商場|廣場|Outlet|巨城|遠百|遠東|新光|SOGO|微風|好市多|Costco|家樂福|IKEA|轉運|高鐵|車站|醫院|公有|市政府|大樓|中心/;
+function setLots(ls,keepSel){
+  var cur=S.lots[S.sel]&&S.lots[S.sel].id;
+  ls.forEach(function(r){r.big=BIG.test(r.n)});S.lots=rankLots(ls);
+  S.sel=0;if(keepSel&&cur){for(var i=0;i<S.lots.length;i++)if(S.lots[i].id===cur)S.sel=i}
+  renderCard();renderList();drawMap();
+}
+function status(h){$("#status").innerHTML=h}
+
+/* ---------- 最近找過的 ---------- */
+function recent(){return ls("pk_recent")||[]}
+function remember(q,res){var r=recent().filter(function(x){return x.q!==q});r.unshift({q:q,name:res.dest.name,dest:res.dest,lots:res.lots,ts:Date.now()});ls("pk_recent",r.slice(0,8));chips()}
+function chips(){$("#chips").innerHTML=recent().map(function(x,i){return'<button class="chip" type="button" data-r="'+i+'">'+esc(x.name.length>14?x.name.slice(0,13)+"…":x.name)+'</button>'}).join("")}
+$("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var x=recent()[+b.dataset.r];if(!x)return;$("#q").value=x.q;show(x,true);
+  if(Date.now()-x.ts>6*3600e3)search(x.q,x.dest.lat!=null&&x.q.indexOf("@")===0?{lat:x.dest.lat,lng:x.dest.lng,name:x.dest.name}:null,true)});
+function show(x,fromCache){S.dest=x.dest;setLots(x.lots||[]);if(fromCache)status("<b>"+esc(x.dest.name)+"</b>・上次查的結果（"+ago(x.ts)+"）");}
+function ago(t){var m=Math.round((Date.now()-t)/60000);return m<60?m+" 分鐘前":m<1440?Math.round(m/60)+" 小時前":Math.round(m/1440)+" 天前"}
+
+/* ---------- 搜尋 ---------- */
+function search(q,ll,quiet){
+  if(!TOK){status("這個網址少了密語，請從 LINE 秘書傳的連結打開");return}
+  var my=++S.seq,t=performance.now();S.judging=true;$("#miss").hidden=true;$("#cands").hidden=true;
+  if(!quiet)status('<span class="spin"></span>找停車場中…');
+  var p=ll?{lat:ll.lat,lng:ll.lng,name:ll.name}:{q:q};
+  return api("search",p).then(function(res){
+    if(my!==S.seq)return;
+    if(res.error){status(esc(res.error));S.judging=false;return}
+    var t1=performance.now();PK.search.push({q:q,list:Math.round(t1-t)});
+    S.dest=res.dest;setLots(res.lots);
+    if(res.dest.cands&&res.dest.cands.length){$("#cands").hidden=false;$("#cands").innerHTML="不是這裡？ "+res.dest.cands.map(function(c,i){return'<button class="chip" type="button" data-c="'+i+'">'+esc(c.name)+'</button>'}).join("");$("#cands").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;var c=res.dest.cands[+b.dataset.c];$("#q").value=c.name;search("@"+c.name,{lat:c.lat,lng:c.lng,name:c.name})}}
+    var key=ll?"@"+(ll.name||""):q;
+    if(!res.need||!res.need.length){S.judging=false;renderList();status("<b>"+esc(res.dest.name)+"</b>・"+res.lots.length+" 間（"+((t1-t)/1000).toFixed(1)+" 秒）");remember(key,res);return}
+    status("<b>"+esc(res.dest.name)+"</b>・"+res.lots.length+' 間（'+((t1-t)/1000).toFixed(1)+' 秒）<span class="spin" style="margin-left:8px"></span>讀評論、判斷好不好停…');
+    return api("judge",{ids:res.need.join("|")}).then(function(j){
+      if(my!==S.seq)return;var by={};(j.lots||[]).forEach(function(r){by[r.id]=r});
+      var merged=S.lots.map(function(r){return by[r.id]?Object.assign({},r,by[r.id]):r});
+      merged.forEach(function(r){if(r.e==="unk"){r.e="ok";r.why="評論沒讀到";r.src=""}});
+      S.judging=false;setLots(merged,false);var t2=performance.now();PK.search[PK.search.length-1].judged=Math.round(t2-t);
+      status("<b>"+esc(res.dest.name)+"</b>・"+merged.length+" 間・找到 "+((t1-t)/1000).toFixed(1)+" 秒・判斷完 "+((t2-t)/1000).toFixed(1)+" 秒");
+      remember(key,{dest:res.dest,lots:merged});
+    });
+  }).catch(function(e){if(my!==S.seq)return;S.judging=false;status("連不到查停車場的程式（"+esc(e.message||e)+"），等 10 秒再按一次「找」")});
+}
+$("#f").addEventListener("submit",function(e){e.preventDefault();var q=$("#q").value.trim();if(q){$("#q").blur();search(q)}});
+
+/* ---------- 定位：先拿快的（舊位置、不精準）、馬上查；再拿精準的，差 150 公尺以上才重查 ---------- */
+$("#gps").addEventListener("click",function(){
+  if(!navigator.geolocation){status("這支手機不能定位");return}
+  status('<span class="spin"></span>定位中…');var first=null;
+  navigator.geolocation.getCurrentPosition(function(p){first=p.coords;search("",{lat:p.coords.latitude,lng:p.coords.longitude,name:"你現在的位置"})},
+    function(e){status(e.code===1?"沒有定位權限：設定 → 隱私權與安全性 → 定位服務 → Safari 網站 → 使用 App 期間":"定位失敗，改用輸入地名")},{enableHighAccuracy:false,maximumAge:300000,timeout:4000});
+  navigator.geolocation.getCurrentPosition(function(p){if(!first)return;var dy=(p.coords.latitude-first.latitude)*111000,dx=(p.coords.longitude-first.longitude)*101000;
+    if(Math.sqrt(dx*dx+dy*dy)>150)search("",{lat:p.coords.latitude,lng:p.coords.longitude,name:"你現在的位置"},true)},function(){},{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+});
+
+/* ---------- 開頁：先畫上次的、預熱連線、再載地圖 ---------- */
+chips();var last=recent()[0];
+if(last){$("#q").value=last.q.indexOf("@")===0?"":last.q;show(last,true)}else if(!TOK){status("這個網址少了密語，請從 LINE 秘書傳的連結打開")}
+PK.open=Math.round(performance.now()-T0);
+warm();
+(window.requestIdleCallback||function(f){setTimeout(f,1)})(loadLeaflet);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
