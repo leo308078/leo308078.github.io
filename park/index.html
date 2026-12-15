@@ -58,6 +58,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 #price{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:7px 12px;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:13px}
 #price input{flex:1;min-width:0;accent-color:#7c3aed}
 #price b{min-width:50px;text-align:right;color:#7c3aed;white-space:nowrap}
+#goNear{display:block;width:100%;pointer-events:auto;margin:0 0 8px;border:0;border-radius:16px;min-height:50px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
+#goNear[hidden]{display:none}
 #goodOnly{flex:none;border:0;border-radius:22px;padding:9px 12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:13px;font-weight:700;color:var(--mute)}
 #goodOnly.on{background:var(--good);color:#fff}
 #card{pointer-events:auto;background:var(--card);border-radius:18px;padding:13px 14px;box-shadow:0 -1px 12px rgba(0,0,0,.18);max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -96,6 +98,7 @@ details.lst summary{font-size:14px;color:var(--mute);cursor:pointer;padding:4px 
   <div id="status"></div>
 </div>
 <div id="bottom">
+  <button id="goNear" type="button">🚗 導航到這附近最推薦的</button>
   <div id="bar">
     <div id="price"><span>每小時</span><input id="pmax" type="range" min="20" max="130" step="10" value="130" aria-label="每小時最多幾元"><b id="pval">不限</b></div>
     <button id="goodOnly" type="button">只看好停</button>
@@ -230,8 +233,9 @@ function money(r){var x=X(r);
 }
 function open(r){S.sel=key(r);S.cur=r;$("#miss")&&($("#miss").hidden=true);renderCard();draw()}
 function renderCard(){
-  var r=S.cur,c=$("#card");if(!r){c.hidden=true;return}c.hidden=false;
+  var r=S.cur,c=$("#card");$("#goNear").hidden=!!r;if(!r){c.hidden=true;return}c.hidden=false;
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
+  if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
   var avl=a?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（官方即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>':"";
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
@@ -243,7 +247,7 @@ function renderCard(){
     (x.why?'<div class="why">'+esc(x.why)+(x.src?' <small>— 根據：'+esc(x.src)+'</small>':"")+'</div>':"")+q+
     '<a class="nav" data-app href="'+navHref(r[0],r[1])+'">🚗 導航到這裡</a>'+
     '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個</button>':"")+'<a class="btn" data-app href="'+esc(placeHref(r))+'">看評論、照片</a></div><div id="miss" hidden></div>'+list;
-  $("#cx").onclick=function(){S.sel=null;S.cur=null;c.hidden=true;draw()};
+  $("#cx").onclick=function(){S.sel=null;S.cur=null;c.hidden=true;$("#goNear").hidden=false;draw()};
   var n=$("#next");if(n)n.onclick=function(){var nx=S.lots[(Math.max(idx,-1)+1)%S.lots.length];open(nx);M.panTo([nx[0],nx[1]])};
   c.querySelectorAll(".it").forEach(function(it){it.onclick=function(){var l=S.lots[+it.dataset.i];open(l);M.panTo([l[0],l[1]]);c.scrollTop=0}});
 }
@@ -255,6 +259,31 @@ document.addEventListener("click",function(ev){
   setTimeout(function(){if(left||document.hidden)return;var m=$("#miss");if(!m)return;m.hidden=false;
     m.innerHTML='沒跳出 Google 地圖 App？ <a href="comgooglemaps://?daddr='+r[0]+","+r[1]+'&directionsmode=driving">換另一種開法</a>　·　<a href="https://www.google.com/maps/dir/?api=1&destination='+r[0]+","+r[1]+'&travelmode=driving" target="_blank" rel="noopener">開網頁版</a>'},2500);
 },true);
+
+/* ---------- 一鍵導航（12-15 Leo：「我家就沒有一鍵導航啊」）----------
+   以畫面正中間（搜過目的地、而且目的地在畫面裡就用目的地）為準，1.2 公里內挑一間：
+   難停、滿了的不算；不是好停的距離多算 400 公尺（Leo：好停但多走 5 分 > 近但難停）；照價錢滑桿、只看好停篩。
+   挑到就打開卡片、直接按導航 */
+function bestNear(){
+  var c=M.getCenter(),o=(S.dest&&M.getBounds().contains([S.dest.lat,S.dest.lng]))?{lat:S.dest.lat,lng:S.dest.lng}:{lat:c.lat,lng:c.lng};
+  var best=null,bs=1e9;
+  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];
+    if(Math.abs(r[0]-o.lat)>0.012||Math.abs(r[1]-o.lng)>0.013)continue;
+    var e=ease(r);if(e==="b"||(S.goodOnly&&e!=="g"))continue;
+    var p=price(r);if(S.max<999&&(!p||p>S.max))continue;
+    var a=avOf(r);if(a&&a[0]===0)continue;
+    var d=dist(o.lat,o.lng,r[0],r[1]);if(d>1200)continue;
+    var s=d+(e==="g"?0:400)+(p?0:60);
+    if(s<bs){bs=s;best=r}
+  }
+  return best;
+}
+$("#goNear").addEventListener("click",function(){
+  var r=bestNear();
+  if(!r){status("這附近 1.2 公里內沒有符合的停車場：把地圖移過去，或把價錢滑桿拉高");return}
+  open(r);M.panTo([r[0],r[1]]);
+  var a=$("#card .nav");if(a)a.click();
+});
 
 /* ---------- 價錢滑桿、只看好停 ---------- */
 var pm=$("#pmax");
