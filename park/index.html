@@ -273,7 +273,8 @@ function bestNear(){
     var p=price(r);if(S.max<999&&(!p||p>S.max))continue;
     var a=avOf(r);if(a&&a[0]===0)continue;
     var d=dist(o.lat,o.lng,r[0],r[1]);if(d>1200)continue;
-    var s=d+(e==="g"?0:400)+(p?0:60);
+    var src=X(r).src||r[9]||"",weak=e==="g"&&/只有/.test(src);   /* 根據只有 1 句的好停：證據多的先（12-15 問過 Muse、Duet） */
+    var s=d+(e==="g"?(weak?150:0):400)+(p?0:60);
     if(s<bs){bs=s;best=r}
   }
   return best;
