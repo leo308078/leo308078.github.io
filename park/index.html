@@ -95,13 +95,15 @@ var $=function(s){return document.querySelector(s)};
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 var url=new URL(location.href), TOK=url.searchParams.get("t")||ls("pk_t")||"";
 if(url.searchParams.get("t"))ls("pk_t",TOK);
-var BASE=ls("pk_base")||"";
+var OKB=/^https:\/\/([a-z0-9-]+\.trycloudflare\.com|a1-flex-sniped\.tail5bff67\.ts\.net(:\d+)?)$/;   /* 密語只送給秘書的網址 */
+var qb=url.searchParams.get("b")||"";if(qb&&OKB.test(qb))ls("pk_base",qb);
+var BASE=ls("pk_base")||"";if(BASE&&!OKB.test(BASE))BASE="";
 var S={dest:null,lots:[],sel:0,seq:0};
 var LBL={good:"好停",ok:"普通",unk:"判斷中",bad:"難停"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 /* ---------- 跟 a1 講話 ---------- */
-function discover(){return fetch(FUNNEL,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.base){BASE=j.base;ls("pk_base",BASE)}return BASE})}
+function discover(){return fetch(FUNNEL,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.base&&OKB.test(j.base)){BASE=j.base;ls("pk_base",BASE)}return BASE})}
 function api(path,params,retried){
   var go=function(){
     var qs=Object.keys(params||{}).filter(function(k){return params[k]!==""&&params[k]!=null}).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
