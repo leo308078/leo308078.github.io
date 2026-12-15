@@ -18,7 +18,10 @@
 </Folder>
 <Folder><name>Day2 1/3 (日) 週末市集 ➜ Ari 泰北咖哩麵、咖啡 ➜ Terminal 21 ➜ 嘟嘟車小吃團</name>
 <Placemark><name>📍 Sanam Pao 站</name><description>https://maps.google.com/?cid=16029831715970305910</description><Point><coordinates>100.542103,13.772642,0</coordinates></Point></Placemark>
-<Placemark><name>🛍️ 洽圖洽週末市集</name><description>https://maps.google.com/?cid=10516346959717498187</description><Point><coordinates>100.550425,13.799781,0</coordinates></Point></Placemark>
+<Placemark><name>☕ Kokodrip 洽圖洽</name><description>https://maps.google.com/?cid=10284526088063968408</description><Point><coordinates>100.551637,13.802336,0</coordinates></Point></Placemark>
+<Placemark><name>📍 洽圖洽鐘塔</name><description>https://maps.google.com/?cid=8798216334177976021</description><Point><coordinates>100.550866,13.799928,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ 洽圖洽 2～4 區</name><description>https://www.google.com/maps/search/?api=1&amp;query=13.798134%2C100.550488</description><Point><coordinates>100.550488,13.798134,0</coordinates></Point></Placemark>
+<Placemark><name>📍 Mo Chit 站</name><description>https://maps.google.com/?cid=16892996525708521212</description><Point><coordinates>100.553780,13.802570,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Ongtong Ari</name><description>https://maps.google.com/?cid=1613575921978980479</description><Point><coordinates>100.544393,13.781190,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Café Amazon 旗艦店 Ari</name><description>https://maps.google.com/?cid=18090881531621756011</description><Point><coordinates>100.544544,13.778945,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Terminal 21 Asok</name><description>https://maps.google.com/?cid=3711935229154595705</description><Point><coordinates>100.560406,13.737963,0</coordinates></Point></Placemark>
@@ -42,18 +45,25 @@
 <Placemark><name>🛍️ SOOKSIAM</name><description>https://maps.google.com/?cid=274701984452734622</description><Point><coordinates>100.509568,13.726409,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Princess 晚餐船</name><description>https://maps.google.com/?cid=8677010492152050287</description><Point><coordinates>100.511775,13.727569,0</coordinates></Point></Placemark>
 </Folder>
-<Folder><name>Day4 1/5 (二) 按摩 ➜ Central Park 百貨 ➜ 糖絲拿鐵 ➜ 嵩越路 ➜ 唐人街粿卷湯 ➜ 泰拳 ➜ 考山路</name>
+<Folder><name>Day4 1/5 (二) 按摩 ➜ Central Park 百貨 ➜ 糖絲拿鐵 ➜ 嵩越路 ➜ 唐人街戲院粿汁 ➜ 泰拳 ➜ 考山路</name>
 <Placemark><name>📍 Nikko 按摩</name><description>https://maps.google.com/?cid=16949741449381850976</description><Point><coordinates>100.539150,13.759984,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Parkside Market</name><description>https://maps.google.com/?cid=13723781677425287875</description><Point><coordinates>100.537907,13.728603,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Dusit Central Park</name><description>https://maps.google.com/?cid=3206191636904555519</description><Point><coordinates>100.537556,13.728760,0</coordinates></Point></Placemark>
 <Placemark><name>☕ The Summer Coffee Central Park</name><description>https://maps.google.com/?cid=9000671533621381695</description><Point><coordinates>100.538161,13.728192,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Wat Mangkon 站</name><description>https://maps.google.com/?cid=14573442862034429041</description><Point><coordinates>100.510210,13.742040,0</coordinates></Point></Placemark>
+<Placemark><name>☕ FV 福味</name><description>https://maps.google.com/?cid=15781701417753336480</description><Point><coordinates>100.506300,13.738847,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Song Wat Coffee Roasters</name><description>https://maps.google.com/?cid=1231426595683538115</description><Point><coordinates>100.506656,13.739147,0</coordinates></Point></Placemark>
-<Placemark><name>☕ Song Wat 路</name><description>https://maps.google.com/?cid=16037746398731051876</description><Point><coordinates>100.508979,13.737313,0</coordinates></Point></Placemark>
-<Placemark><name>☕ The Coffee Store</name><description>https://maps.google.com/?cid=15381427869434952364</description><Point><coordinates>100.513828,13.735634,0</coordinates></Point></Placemark>
+<Placemark><name>☕ 貝殼雜貨店 Oyster and Things</name><description>https://maps.google.com/?cid=10380823960819074447</description><Point><coordinates>100.506781,13.738170,0</coordinates></Point></Placemark>
+<Placemark><name>☕ 嵩越巷（鏡子牆）</name><description>https://maps.google.com/?cid=1224380784373133083</description><Point><coordinates>100.506943,13.738302,0</coordinates></Point></Placemark>
+<Placemark><name>☕ I wanna Bangkok 路牌</name><description>https://maps.google.com/?cid=883007768852914091</description><Point><coordinates>100.507302,13.738288,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 忍者豬肉丸麵</name><description>https://maps.google.com/?cid=6408716549384112737</description><Point><coordinates>100.505731,13.739009,0</coordinates></Point></Placemark>
-<Placemark><name>🍴 FV 福味</name><description>https://maps.google.com/?cid=15781701417753336480</description><Point><coordinates>100.506300,13.738847,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Rong Klan Nuea 牛肉麵</name><description>https://maps.google.com/?cid=10329128111689923723</description><Point><coordinates>100.507629,13.738074,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ Soul Songwat 老倉庫</name><description>https://maps.google.com/?cid=12565219237315170839</description><Point><coordinates>100.507893,13.737598,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ Road Of Cinnamon 雜貨</name><description>https://maps.google.com/?cid=10248235641123408105</description><Point><coordinates>100.507981,13.737628,0</coordinates></Point></Placemark>
+<Placemark><name>🛍️ 清真寺旁小巷</name><description>https://maps.google.com/?cid=13411111685722732687</description><Point><coordinates>100.508188,13.738278,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 Urai 滷鵝</name><description>https://maps.google.com/?cid=10623892235276657638</description><Point><coordinates>100.507581,13.738216,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 Hansa River House</name><description>https://maps.google.com/?cid=12268816893713113312</description><Point><coordinates>100.510233,13.735658,0</coordinates></Point></Placemark>
+<Placemark><name>📍 大象壁畫（ROA）</name><description>https://maps.google.com/?cid=9349157294859406779</description><Point><coordinates>100.508962,13.737105,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 誠意粿卷湯</name><description>https://maps.google.com/?cid=6383324083296533095</description><Point><coordinates>100.509198,13.740617,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 耀華力路</name><description>https://maps.google.com/?cid=6369365766619019010</description><Point><coordinates>100.512935,13.737379,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Nai Ek 粿卷湯</name><description>https://maps.google.com/?cid=7584758512616911578</description><Point><coordinates>100.509937,13.740105,0</coordinates></Point></Placemark>
