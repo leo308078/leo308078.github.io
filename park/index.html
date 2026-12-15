@@ -2,112 +2,120 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="停車">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <title>停車</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e1d8;--good:#15803d;--goodbg:#dcfce7;--ok:#a16207;--okbg:#fef3c7;--bad:#6b7280;--badbg:#eceae5;--blue:#1a73e8}
+/* 12-15 Leo 傳停車大聲公的錄影：「我希望你也做到這樣，不然現在感覺卡卡的」
+   → 一打開就是地圖；全部停車場先存在手機，拖到哪畫到哪；圖釘直接寫價錢；價錢滑桿；點圖釘跳卡片 */
+:root{--ink:#1f2328;--mute:#6b7280;--line:#e5e7eb;--blue:#1a73e8;--good:#16a34a;--card:#fff}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:640px;margin:0 auto;padding:10px 14px 40px}
-form{display:flex;gap:8px}
-#q{flex:1;min-width:0;font-size:16px;padding:12px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-#q:focus{outline:none;border-color:var(--blue)}
-.btn{border:0;border-radius:12px;font-size:16px;font-weight:700;padding:0 14px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.b-go{background:var(--ink);color:#fff}.b-gps{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:14px;color:var(--ink);white-space:nowrap;cursor:pointer}
-#status{font-size:14px;color:var(--mute);min-height:22px;margin:6px 2px}
-#status b{color:var(--ink)}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:6px}
+html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+#map{position:fixed;inset:0;z-index:1;background:#eef0f3}
+.leaflet-tile-pane{filter:grayscale(.55) brightness(1.04) contrast(.95)}
+.leaflet-top{top:calc(env(safe-area-inset-top) + 104px)}
+.leaflet-control-attribution{font-size:9px!important}
+/* 上面：搜尋 */
+#top{position:fixed;z-index:10;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
+#f{display:flex;gap:8px;pointer-events:auto}
+#q{flex:1;min-width:0;font-size:16px;padding:11px 14px;border:0;border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18);-webkit-appearance:none}
+#q:focus{outline:2px solid var(--blue)}
+.rb{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:18px;cursor:pointer}
+#chips,#cands{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none;pointer-events:auto}#chips::-webkit-scrollbar,#cands::-webkit-scrollbar{display:none}
+#chips:empty,#cands:empty{display:none}
+.chip{flex:none;border:0;background:#fff;border-radius:99px;padding:5px 11px;font-size:13px;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15);white-space:nowrap;cursor:pointer}
+#cands .chip{background:#fff7e6}
+#status{display:inline-block;margin:6px 4px 0;font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.94);border-radius:10px;padding:3px 9px;box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:auto;max-width:calc(100% - 8px)}
+#status:empty{display:none}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin:0 4px 0 6px}
 @keyframes sp{to{transform:rotate(360deg)}}
-#map{height:32vh;min-height:190px;border-radius:14px;background:#e9e6df;overflow:hidden;position:relative}
-#map .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
-.pin{width:26px;height:26px;border-radius:50%;color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.pin.good{background:var(--good)}.pin.ok,.pin.unk{background:#d97706}.pin.bad{background:#9ca3af}
-.pin.sel{transform:scale(1.25);box-shadow:0 0 0 3px var(--blue)}
-.pw{display:flex;flex-direction:column;align-items:center}
-.pp{margin-top:2px;background:#fff;color:var(--ink);font:800 11px/15px -apple-system,sans-serif;padding:0 4px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
-.money{margin:8px 0 0;font-size:16px}.money b{font-size:20px}.money small{color:var(--mute);font-size:13px}
-.money.none{font-size:14px;color:var(--mute)}
-.avl{margin:8px 0 0;font-size:16px;color:var(--good)}.avl b{font-size:20px}.avl small{color:var(--mute);font-size:13px}
-.avl.full{color:#b91c1c}
-.it .t span em{font-style:normal;font-weight:800;color:var(--ink)}
-.dest{font-size:26px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-#card{background:var(--card);border-radius:16px;margin-top:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line)}
+/* 圖釘：白泡泡寫價錢，綠框＝好停 */
+.pp{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 6px));display:inline-flex;align-items:center;gap:3px;background:#fff;border:2px solid #9aa3ad;border-radius:10px;padding:0 6px;font:800 12.5px/19px -apple-system,sans-serif;color:var(--ink);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pp::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#9aa3ad;border-bottom:0}
+.pp.g{border-color:var(--good)}.pp.g::after{border-top-color:var(--good)}
+.pp.b{border-color:#d1d5db;color:#9ca3af}
+.pp.none{color:var(--mute);font-weight:700}
+.pp.sel{border-color:var(--blue);background:#e8f0fe;transform:translate(-50%,calc(-100% - 6px)) scale(1.18)}.pp.sel::after{border-top-color:var(--blue)}
+.pp i{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--good);border-radius:6px;padding:0 4px;line-height:15px}
+.pp i.full{background:#dc2626}
+.dot{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#9aa3ad;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.35)}.dot.g{background:var(--good)}
+#cands{align-items:center}#cands .lbl{flex:none;white-space:nowrap;font-size:12.5px;background:#fff;border-radius:8px;padding:2px 6px}
+.cl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--blue);color:#fff;font:800 13px/28px -apple-system,sans-serif;text-align:center;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dest{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font-size:30px;line-height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.me{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 7px rgba(26,115,232,.18);transform:translate(-50%,-50%)}
+/* 下面：滑桿＋卡片 */
+#bottom{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+#bar{display:flex;align-items:center;gap:8px;pointer-events:auto;margin-bottom:8px}
+#price{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:7px 12px;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:13px}
+#price input{flex:1;min-width:0;accent-color:#7c3aed}
+#price b{min-width:50px;text-align:right;color:#7c3aed;white-space:nowrap}
+#goodOnly{flex:none;border:0;border-radius:22px;padding:9px 12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:13px;font-weight:700;color:var(--mute)}
+#goodOnly.on{background:var(--good);color:#fff}
+#card{pointer-events:auto;background:var(--card);border-radius:18px;padding:13px 14px;box-shadow:0 -1px 12px rgba(0,0,0,.18);max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #card[hidden]{display:none}
 .top{display:flex;align-items:flex-start;gap:8px}
-.no{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;text-align:center;font:700 15px/28px sans-serif}
-.nm{flex:1;font-size:19px;font-weight:800;line-height:1.3}
-.tag{flex:none;font-size:13px;font-weight:800;padding:3px 9px;border-radius:99px}
-.tag.good{background:var(--goodbg);color:var(--good)}.tag.ok,.tag.unk{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
-.meta{color:var(--mute);font-size:14px;margin:6px 0 0}
-.why{margin:8px 0 0;font-size:15px}.why small{color:var(--mute)}
-.qt{margin:6px 0 0;font-size:14px;color:#374151;background:#f8f7f3;border-left:3px solid var(--line);padding:6px 9px;border-radius:0 8px 8px 0}
-.price{margin:6px 0 0;font-size:14px}
-.nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;background:var(--blue);color:#fff;text-decoration:none;font-size:19px;font-weight:800;border-radius:14px;min-height:58px;-webkit-tap-highlight-color:transparent}
-.nav:active{filter:brightness(.9)}
+.nm{flex:1;font-size:18px;font-weight:800;line-height:1.3}
+.x{flex:none;border:0;background:#f1f3f4;border-radius:50%;width:30px;height:30px;font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-right:5px}
+.tag.g{background:#dcfce7;color:#15803d}.tag.o,.tag.u{background:#fef3c7;color:#a16207}.tag.b{background:#eceae5;color:#6b7280}
+.meta{color:var(--mute);font-size:13.5px;margin:6px 0 0}
+.money{margin:8px 0 0;font-size:15px}.money b{font-size:20px}.money small,.why small{color:var(--mute);font-size:12.5px}
+.avl{margin:6px 0 0;font-size:15px;color:var(--good)}.avl b{font-size:19px}.avl.full{color:#b91c1c}.avl small{color:var(--mute);font-size:12.5px}
+.why{margin:6px 0 0;font-size:14px}
+.qt{margin:5px 0 0;font-size:13.5px;color:#374151;background:#f8f7f3;border-left:3px solid var(--line);padding:5px 8px;border-radius:0 8px 8px 0}
+.nav{display:flex;align-items:center;justify-content:center;margin-top:11px;background:var(--blue);color:#fff;text-decoration:none;font-size:18px;font-weight:800;border-radius:14px;min-height:54px;-webkit-tap-highlight-color:transparent}
 .row2{display:flex;gap:8px;margin-top:8px}
-.row2 .btn{flex:1;background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:15px;min-height:44px;text-decoration:none;display:flex;align-items:center;justify-content:center}
-#warn{margin-top:10px;font-size:14px;background:var(--okbg);color:#713f12;border-radius:12px;padding:9px 11px}
-#warn[hidden]{display:none}
-#miss{margin-top:8px;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
-#miss[hidden]{display:none}
-h3{font-size:14px;color:var(--mute);margin:16px 2px 6px;font-weight:700}
-.it{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:6px;cursor:pointer}
-.it.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.it .no{width:24px;height:24px;font-size:13px;line-height:24px}
-.it .t{flex:1;min-width:0}.it .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.it .t span{font-size:13px;color:var(--mute)}
-details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:12px 2px 6px}
-#cands{margin-top:6px;font-size:14px;color:var(--mute)}#cands[hidden]{display:none}
-#cands .chip{margin:4px 4px 0 0;display:inline-block}
-.foot{margin-top:22px;font-size:12px;color:var(--mute);line-height:1.6}
-.leaflet-control-attribution{font-size:9px!important}
+.row2 .btn{flex:1;background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:14.5px;min-height:42px;border-radius:12px;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#miss{margin-top:8px;font-size:13.5px}#miss[hidden]{display:none}
+details.lst{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+details.lst summary{font-size:14px;color:var(--mute);cursor:pointer;padding:4px 0}
+.it{display:flex;gap:8px;align-items:center;border-top:1px solid #f1f1f1;padding:8px 2px;cursor:pointer}
+.it b{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it span{flex:none;font-size:12.5px;color:var(--mute)}
+.it.on b{color:var(--blue)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="map"></div>
+<div id="top">
   <form id="f" autocomplete="off">
     <input id="q" type="search" enterkeyhint="search" placeholder="要去哪？地名、地址或貼 Google 地圖連結">
-    <button class="btn b-go" type="submit">找</button>
-    <button class="btn b-gps" type="button" id="gps" aria-label="用我現在的位置">📍</button>
+    <button class="rb" type="button" id="gps" aria-label="我的位置">📍</button>
   </form>
   <div id="chips"></div>
+  <div id="cands"></div>
   <div id="status"></div>
-  <div id="cands" hidden></div>
-  <div id="map"><div class="ph">輸入目的地，附近的停車場會標在這裡</div></div>
-  <div id="warn" hidden></div>
-  <section id="card" hidden></section>
-  <div id="miss" hidden></div>
-  <div id="list"></div>
-  <div class="foot">資料：Google 地圖（每間只讀得到 Google 列出的幾句評論，所以多半寫「評論沒講」）。走路分鐘是直線距離 × 1.25 估的。沒有即時空位。價錢：有官方資料的（交通部 TDX、台北市開放資料，多半是公有停車場）標「官方」，其他是評論裡寫的、標「約」，以現場公告為準；查不到就寫查不到。即時空位只有官方有提供的縣市才有（台北、桃園、台中；新竹目前沒有）。</div>
 </div>
+<div id="bottom">
+  <div id="bar">
+    <div id="price"><span>每小時</span><input id="pmax" type="range" min="20" max="130" step="10" value="130" aria-label="每小時最多幾元"><b id="pval">不限</b></div>
+    <button id="goodOnly" type="button">只看好停</button>
+  </div>
+  <section id="card" hidden></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
 "use strict";
-var T0=performance.now(), PK=window.__pk={open:0,search:[],nav:0};
-var FUNNEL="https://a1-flex-sniped.tail5bff67.ts.net:10000/park/base";
-var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var $=function(s){return document.querySelector(s)};
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-var url=new URL(location.href), TOK=url.searchParams.get("t")||ls("pk_t")||"";
-if(url.searchParams.get("t"))ls("pk_t",TOK);
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var url=new URL(location.href),TOK=url.searchParams.get("t")||ls("pk_t")||"";if(url.searchParams.get("t"))ls("pk_t",TOK);
 var OKB=/^https:\/\/([a-z0-9-]+\.trycloudflare\.com|a1-flex-sniped\.tail5bff67\.ts\.net(:\d+)?)$/;   /* 密語只送給秘書的網址 */
 var qb=url.searchParams.get("b")||"";if(qb&&OKB.test(qb))ls("pk_base",qb);
 var BASE=ls("pk_base")||"";if(BASE&&!OKB.test(BASE))BASE="";
-var S={dest:null,lots:[],sel:0,seq:0};
-var LBL={good:"好停",ok:"普通",unk:"判斷中",bad:"難停"};
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var FUNNEL="https://a1-flex-sniped.tail5bff67.ts.net:10000/park/base";
+var T0=performance.now(),PK=window.__pk={open:0,firstPins:0,draw:[],search:[],nav:0,rows:0};
 
 /* ---------- 跟 a1 講話 ---------- */
 function discover(){return fetch(FUNNEL,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.base&&OKB.test(j.base)){BASE=j.base;ls("pk_base",BASE)}return BASE})}
@@ -120,154 +128,228 @@ function api(path,params,retried){
   if(!BASE)return discover().then(go);
   return go().catch(function(e){if(retried||e.name==="AbortError")throw e;return discover().then(function(){return api(path,params,true)})});
 }
-function warm(){if(TOK)api("ping",{}).catch(function(){})}
 
-/* ---------- 地圖（Leaflet 最後才載，不擋第一個畫面） ---------- */
-var M=null,LAY=null,mapQ=[];
-function loadLeaflet(){
-  var c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
-  var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.async=true;
-  s.onload=function(){M=L.map("map",{zoomControl:false,attributionControl:true}).setView([24.8,120.97],13);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M);
-    LAY=L.layerGroup().addTo(M);var ph=$("#map .ph");if(ph)ph.remove();drawMap()};
-  document.head.appendChild(s);
+/* ---------- 資料 ----------
+   一列：[緯度, 經度, 名稱, 每小時價錢(0=不知道), 好不好停 g/o/b/u, 價錢來源 官/評, TDX 編號, 縣市]
+   EXTRA：搜尋、讀完評論才有的細節（理由、評論原句、走幾分…），用 key 對到那一列 */
+var ROWS=[],EXTRA={},AV={},S={dest:null,sel:null,cur:null,lots:[],seq:0,max:999,goodOnly:false};
+var cached=ls("pk_all");if(cached&&cached.rows){ROWS=cached.rows;PK.rows=ROWS.length}
+function key(r){return r[6]||(r[0].toFixed(5)+","+r[1].toFixed(5))}
+function X(r){return EXTRA[key(r)]||{}}
+function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
+function price(r){return X(r).ph||r[3]}
+function avOf(r){var a=r[6]&&AV[r[6]];if(a)return a;var x=X(r);return x.av!=null?[x.av,x.tot,x.avt]:null}
+function loadAll(){if(!TOK)return;
+  if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
+  api("all",{}).then(function(d){if(d&&d.rows){ls("pk_all",{t:Date.now(),rows:d.rows});
+    var keep=ROWS.filter(function(r){return r._s});ROWS=d.rows.concat(keep);PK.rows=ROWS.length;draw();
+    if(!S.dest&&/全台停車場/.test($("#status").textContent))status("")}}).catch(function(){if(!ROWS.length)status("連不到停車場資料，等 10 秒再打開一次")})}
+
+/* ---------- 地圖 ---------- */
+var view=ls("pk_view")||{c:[24.8066,120.9686],z:15};
+var M=L.map("map",{zoomControl:false,attributionControl:false}).setView(view.c,view.z);
+L.control.attribution({position:"topright",prefix:false}).addTo(M);
+var tl=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M),bad=0;
+tl.on("tileerror",function(){if(++bad===4){M.removeLayer(tl);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"}).addTo(M)}});
+var LAY=L.layerGroup().addTo(M),TOPL=L.layerGroup().addTo(M);
+function icon(h){return L.divIcon({className:"",html:h,iconSize:[0,0],iconAnchor:[0,0]})}
+function visible(r){
+  if(S.sel===key(r))return true;
+  var e=ease(r);if(e==="b")return false;
+  if(S.goodOnly&&e!=="g")return false;
+  var p=price(r);if(S.max<999&&(!p||p>S.max))return false;
+  return true;
 }
-function drawMap(){
-  if(!M||!S.dest)return;M.invalidateSize(false);LAY.clearLayers();var pts=[[S.dest.lat,S.dest.lng]];
-  L.marker([S.dest.lat,S.dest.lng],{icon:L.divIcon({className:"",html:'<div class="dest">★</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(LAY);
-  S.lots.forEach(function(r,i){if(r.e==="bad"&&i!==S.sel)return;
-    var m=L.marker([r.la,r.ln],{icon:L.divIcon({className:"",html:'<div class="pw"><div class="pin '+r.e+(i===S.sel?" sel":"")+'">'+(i+1)+'</div>'+(r.ph?'<b class="pp">$'+r.ph+'</b>':'')+'</div>',iconSize:[40,44],iconAnchor:[20,13]}),zIndexOffset:i===S.sel?1000:500-i}).addTo(LAY);
-    m.on("click",function(){pick(i)});if(i<5)pts.push([r.la,r.ln])});
-  M.fitBounds(pts,{padding:[30,30],maxZoom:17,animate:false});
+var drawT=null;
+function draw(){clearTimeout(drawT);drawT=setTimeout(drawNow,30)}
+function drawNow(){
+  var t=performance.now(),b=M.getBounds().pad(0.12),z=M.getZoom(),vis=[];
+  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];if(b.contains([r[0],r[1]])&&visible(r))vis.push(r)}
+  LAY.clearLayers();
+  if(z<=14||(z===15&&vis.length>120)){            /* 拉遠：每 70 像素一格，數字圈；點了放大 */
+    var cells={};
+    vis.forEach(function(r){var p=M.project([r[0],r[1]],z),k=Math.floor(p.x/70)+","+Math.floor(p.y/70);(cells[k]=cells[k]||[]).push(r)});
+    Object.keys(cells).forEach(function(k){var g=cells[k];
+      if(g.length===1){pin(g[0]);return}
+      var la=0,ln=0;g.forEach(function(r){la+=r[0];ln+=r[1]});la/=g.length;ln/=g.length;
+      L.marker([la,ln],{icon:icon('<div class="cl">'+g.length+'</div>')}).on("click",function(){M.setView([la,ln],Math.min(z+2,17))}).addTo(LAY);
+    });
+  }else{                                           /* 放大：泡泡互相蓋到的，後面的改成小圓點（再放大就展開） */
+    var inL={};S.lots.forEach(function(r){inL[key(r)]=1});
+    var pr=function(r){var k=key(r);return(S.sel===k?0:inL[k]?1:ease(r)==="g"?2:price(r)?3:4)};
+    vis.sort(function(a,b){return pr(a)-pr(b)});
+    var placed=[];
+    vis.slice(0,400).forEach(function(r){
+      var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
+      var w=(p?String(p).length*8+24:22)+(avOf(r)?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
+      var hit=false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){hit=true;break}}
+      if(hit&&pr(r)>0){dot(r);return}
+      placed.push(bx);pin(r);
+    });
+  }
+  PK.draw.push(Math.round(performance.now()-t));if(PK.draw.length>60)PK.draw.shift();
+  if(!PK.firstPins&&vis.length)PK.firstPins=Math.round(performance.now()-T0);
+  ls("pk_view",{c:[+M.getCenter().lat.toFixed(5),+M.getCenter().lng.toFixed(5)],z:z});
+  wantAvail(vis);
+}
+function pin(r){
+  var k=key(r),p=price(r),e=ease(r),a=avOf(r),sel=S.sel===k;
+  var badge=a?(a[0]===0?'<i class="full">滿</i>':'<i>剩'+a[0]+'</i>'):"";
+  var cls="pp"+(p?"":" none")+(e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
+  L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?"$"+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
+}
+function dot(r){
+  L.marker([r[0],r[1]],{icon:icon('<div class="dot'+(ease(r)==="g"?" g":"")+'"></div>')}).on("click",function(){open(r)}).addTo(LAY);
+}
+M.on("moveend",draw);
+
+/* ---------- 即時空位：放大到 15 以上、畫面上有台北／桃園／台中的停車場才問（一分鐘最多一次） ---------- */
+var avT=0,LIVE={Taipei:1,Taoyuan:1,Taichung:1};
+function wantAvail(vis){
+  if(M.getZoom()<15||Date.now()-avT<60000||!TOK)return;
+  var c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]])c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
+  avT=Date.now();
+  api("avail",{cities:cs.join(",")}).then(function(d){if(d&&d.av){Object.assign(AV,d.av);draw();if(S.cur)renderCard()}}).catch(function(){});
 }
 
-/* ---------- 導航：網址先寫在按鈕上，按下去不再等任何東西 ---------- */
-function navHref(r){var d=r.la+","+r.ln;
+/* ---------- 卡片 ---------- */
+var LBL={g:"好停",o:"普通",u:"還不知道好不好停",b:"難停"};
+function navHref(la,ln){var d=la+","+ln;
   return IOS?"comgooglemapsurl://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"
             :"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"}
-function placeHref(r){var h=(r.href||"").replace(/^https?:\/\//,"");return IOS&&h?"comgooglemapsurl://"+h:(r.href||"#")}
+function placeHref(r){var h=X(r).href||"";if(!h)h="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[2]);
+  var bare=h.replace(/^https?:\/\//,"");return IOS?"comgooglemapsurl://"+bare:h}
+function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
+function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
+function money(r){var x=X(r);
+  if(x.ph&&x.psrc==="官方")return'💰 每小時 <b>'+x.ph+'</b> 元 <small>（官方資料'+(x.po?"："+esc(x.po):"")+'）</small>';
+  if(x.ph)return'💰 每小時約 <b>'+x.ph+'</b> 元 <small>（評論說'+(x.p?"：「"+esc(x.p)+"」":"")+'，不是官方價）</small>';
+  if(r[3])return'💰 每小時'+(r[5]==="評"?"約":"")+' <b>'+r[3]+'</b> 元 <small>（'+(r[5]==="官"?"官方資料":"評論說，不是官方價")+'）</small>';
+  if(x.po)return'💰 <small>官方資料：'+esc(x.po)+'</small>';
+  return'<small>💰 查不到價錢</small>';
+}
+function open(r){S.sel=key(r);S.cur=r;$("#miss")&&($("#miss").hidden=true);renderCard();draw()}
+function renderCard(){
+  var r=S.cur,c=$("#card");if(!r){c.hidden=true;return}c.hidden=false;
+  var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
+  var avl=a?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（官方即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>':"";
+  var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
+  var idx=S.lots.indexOf(r);
+  var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
+    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?"$"+p+"・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
+  c.innerHTML='<div class="top"><div class="nm">'+(idx>=0?(idx+1)+". ":"")+esc(r[2])+'</div><button class="x" type="button" id="cx" aria-label="關掉">✕</button></div>'+
+    '<div class="meta"><span class="tag '+e+'">'+LBL[e]+'</span>'+(w?"離目的地走路約 "+w+" 分":"")+(x.r?"・★"+x.r+"（"+x.c+" 則）":"")+(x.open?"・"+esc(x.open):"")+'</div>'+
+    '<div class="money">'+money(r)+'</div>'+avl+
+    (x.why?'<div class="why">'+esc(x.why)+(x.src?' <small>— 根據：'+esc(x.src)+'</small>':"")+'</div>':"")+q+
+    '<a class="nav" data-app href="'+navHref(r[0],r[1])+'">🚗 導航到這裡</a>'+
+    '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個</button>':"")+'<a class="btn" data-app href="'+esc(placeHref(r))+'">看評論、照片</a></div><div id="miss" hidden></div>'+list;
+  $("#cx").onclick=function(){S.sel=null;S.cur=null;c.hidden=true;draw()};
+  var n=$("#next");if(n)n.onclick=function(){var nx=S.lots[(Math.max(idx,-1)+1)%S.lots.length];open(nx);M.panTo([nx[0],nx[1]])};
+  c.querySelectorAll(".it").forEach(function(it){it.onclick=function(){var l=S.lots[+it.dataset.i];open(l);M.panTo([l[0],l[1]]);c.scrollTop=0}});
+}
 document.addEventListener("click",function(ev){
-  var a=ev.target.closest&&ev.target.closest("a[data-app]");if(!a)return;
-  PK.nav=performance.now();var left=false,g=function(){left=true};
+  var a=ev.target.closest&&ev.target.closest("a[data-app]");if(!a||!S.cur)return;
+  var r=S.cur;PK.nav=performance.now();var left=false,g=function(){left=true};
   window.addEventListener("pagehide",g,{once:true});window.addEventListener("blur",g,{once:true});
   document.addEventListener("visibilitychange",function(){if(document.hidden)left=true},{once:true});
-  setTimeout(function(){if(left||document.hidden)return;var r=S.lots[S.sel];if(!r)return;
-    $("#miss").hidden=false;$("#miss").innerHTML='沒跳出 Google 地圖 App？ <a href="comgooglemaps://?daddr='+r.la+","+r.ln+'&directionsmode=driving">換另一種開法</a>　·　<a href="https://www.google.com/maps/dir/?api=1&destination='+r.la+","+r.ln+'&travelmode=driving" target="_blank" rel="noopener">開網頁版</a>'},2500);
+  setTimeout(function(){if(left||document.hidden)return;var m=$("#miss");if(!m)return;m.hidden=false;
+    m.innerHTML='沒跳出 Google 地圖 App？ <a href="comgooglemaps://?daddr='+r[0]+","+r[1]+'&directionsmode=driving">換另一種開法</a>　·　<a href="https://www.google.com/maps/dir/?api=1&destination='+r[0]+","+r[1]+'&travelmode=driving" target="_blank" rel="noopener">開網頁版</a>'},2500);
 },true);
 
-/* ---------- 畫面 ---------- */
-function noColor(e){return e==="good"?"var(--good)":e==="bad"?"#9ca3af":"#d97706"}
-function pick(i){S.sel=i;$("#miss").hidden=true;renderCard();renderList();drawMap();}
-function renderCard(){
-  var r=S.lots[S.sel],c=$("#card");if(!r){c.hidden=true;return}c.hidden=false;
-  var q=(r.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
-  var nextI=(S.sel+1)%S.lots.length;
-  c.innerHTML='<div class="top"><div class="no" style="background:'+noColor(r.e)+'">'+(S.sel+1)+'</div><div class="nm">'+esc(r.n)+'</div><span class="tag '+r.e+'">'+LBL[r.e]+'</span></div>'+
-    '<div class="meta">走路約 '+r.w+' 分（'+r.d+' 公尺）'+(r.r?'・★'+r.r+'（'+r.c+' 則）':'')+(r.open?'・'+esc(r.open):'')+'</div>'+
-    (r.av!=null?'<div class="avl'+(r.av===0?' full':'')+'">🅿️ '+(r.av===0?'<b>滿了</b>':'剩 <b>'+r.av+'</b> 位'+(r.tot?'／'+r.tot:''))+' <small>（官方即時，'+esc(r.avt||'')+' 的資料）</small></div>':'')+
-    '<div class="why">'+esc(r.why||"")+(r.src?' <small>— 根據：'+esc(r.src)+'</small>':'')+'</div>'+q+
-    money(r)+
-    '<a class="nav" data-app href="'+navHref(r)+'">🚗 導航到這裡</a>'+
-    '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個（'+(nextI+1)+'）</button>':'')+
-    '<a class="btn" data-app href="'+placeHref(r)+'">看評論、照片</a></div>';
-  var n=$("#next");if(n)n.onclick=function(){pick(nextI);window.scrollTo({top:$("#card").offsetTop-8,behavior:"smooth"})};
-}
-function money(r){
-  if(r.ph&&r.psrc==="官方")return'<div class="money">💰 每小時 <b>'+r.ph+'</b> 元 <small>（官方資料：'+esc(r.po||"")+'）</small></div>';
-  if(r.ph)return'<div class="money">💰 每小時約 <b>'+r.ph+'</b> 元 <small>（評論說：「'+esc(r.p||"")+'」，不是官方價）</small></div>';
-  if(r.po)return'<div class="money">💰 <small>官方資料：'+esc(r.po)+'</small></div>';
-  return'<div class="money none">💰 查不到價錢'+(r.read?'（評論沒人寫）':'（還在讀評論）')+'</div>';
-}
-function item(r,i){return'<div class="it'+(i===S.sel?" sel":"")+'" data-i="'+i+'"><div class="no" style="background:'+noColor(r.e)+'">'+(i+1)+'</div><div class="t"><b>'+esc(r.n)+'</b><span>'+LBL[r.e]+'・走路 '+r.w+' 分'+(r.ph?'・<em>$'+r.ph+'/時</em>':'')+(r.av!=null?(r.av===0?'・<em style="color:#b91c1c">滿了</em>':'・剩 '+r.av+' 位'):'')+(r.r?'・★'+r.r+'（'+r.c+'）':'')+'</span></div></div>'}
-function renderList(){
-  var g=[],o=[],b=[];S.lots.forEach(function(r,i){(r.e==="good"?g:r.e==="bad"?b:o).push(item(r,i))});
-  $("#list").innerHTML=(g.length?'<h3>好停（'+g.length+'）</h3>'+g.join(""):"")+(o.length?'<h3>普通・評論沒講清楚（'+o.length+'）</h3>'+o.join(""):"")+
-    (b.length?'<details><summary>難停，不建議（'+b.length+'）</summary>'+b.join("")+'</details>':"");
-  var nGood=g.length;$("#warn").hidden=!(S.lots.length&&!nGood&&!S.judging);
-  $("#warn").textContent="1.5 公里內沒有確定好停的。下面先列大型的、再照走路距離排，請看每間的標籤。";
-}
-document.getElementById("list").addEventListener("click",function(e){var it=e.target.closest(".it");if(it)pick(+it.dataset.i)});
-/* 跟 a1 的 park.rank 一樣：好停先；同一級裡沒負評的先；再照走路分鐘（大型的算少走 3 分鐘） */
-function rankLots(ls){var o={good:0,ok:1,unk:1,bad:2};return ls.slice().sort(function(a,b){return(o[a.e]-o[b.e])||((a.av===0?1:0)-(b.av===0?1:0))||((a.neg?1:0)-(b.neg?1:0))||((a.w-(a.big?3:0))-(b.w-(b.big?3:0)))||((a.ph||999)-(b.ph||999))||((b.c||0)-(a.c||0))})}
-var BIG=/百貨|購物|商場|廣場|Outlet|巨城|遠百|遠東|新光|SOGO|微風|好市多|Costco|家樂福|IKEA|轉運|高鐵|車站|醫院|公有|市政府|大樓|中心/;
-function setLots(ls,keepSel){
-  var cur=S.lots[S.sel]&&S.lots[S.sel].id;
-  ls.forEach(function(r){r.big=BIG.test(r.n)});S.lots=rankLots(ls);
-  S.sel=0;if(keepSel&&cur){for(var i=0;i<S.lots.length;i++)if(S.lots[i].id===cur)S.sel=i}
-  renderCard();renderList();drawMap();
-}
+/* ---------- 價錢滑桿、只看好停 ---------- */
+var pm=$("#pmax");
+function setMax(){var v=+pm.value;S.max=v>=130?999:v;$("#pval").textContent=v>=130?"不限":"$"+v+" 內";ls("pk_max",v);draw()}
+var sv=ls("pk_max");if(sv)pm.value=sv;pm.addEventListener("input",setMax);
+$("#goodOnly").onclick=function(){S.goodOnly=!S.goodOnly;this.classList.toggle("on",S.goodOnly);draw()};
+
+/* ---------- 搜目的地：地圖飛過去、推薦第一名（好不好停在背景讀評論補） ---------- */
+var destM=null;
 function status(h){$("#status").innerHTML=h}
-
-/* ---------- 最近找過的 ---------- */
-function recent(){return ls("pk_recent")||[]}
-function remember(q,res){var r=recent().filter(function(x){return x.q!==q});r.unshift({q:q,name:res.dest.name,dest:res.dest,lots:res.lots,ts:Date.now()});ls("pk_recent",r.slice(0,8));chips()}
-function chips(){$("#chips").innerHTML=recent().map(function(x,i){return'<button class="chip" type="button" data-r="'+i+'">'+esc(x.name.length>14?x.name.slice(0,13)+"…":x.name)+'</button>'}).join("")}
-$("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var x=recent()[+b.dataset.r];if(!x)return;$("#q").value=x.q;show(x,true);
-  if(Date.now()-x.ts>6*3600e3)search(x.q,x.dest.lat!=null&&x.q.indexOf("@")===0?{lat:x.dest.lat,lng:x.dest.lng,name:x.dest.name}:null,true)});
-function show(x,fromCache){S.dest=x.dest;setLots(x.lots||[]);if(fromCache)status("<b>"+esc(x.dest.name)+"</b>・上次查的結果（"+ago(x.ts)+"）");}
-function ago(t){var m=Math.round((Date.now()-t)/60000);return m<60?m+" 分鐘前":m<1440?Math.round(m/60)+" 小時前":Math.round(m/1440)+" 天前"}
-
-/* ---------- 搜尋 ---------- */
-function search(q,ll,quiet){
+var EMAP={good:"g",ok:"o",bad:"b",unk:"u"};
+function merge(lots){
+  return lots.map(function(l){
+    var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?(l.psrc==="官方"?"官":"評"):"","",""],hit=null;
+    for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004){hit=y;break}}
+    if(!hit){r._s=1;ROWS.push(r)}
+    var row=hit||r,old=EXTRA[key(row)]||{};
+    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,id:l.id});
+    return row;
+  });
+}
+function rank(rs){var o={g:0,o:1,u:1,b:2};return rs.slice().sort(function(a,b){var xa=X(a),xb=X(b),aa=avOf(a),ab=avOf(b);
+  return(o[ease(a)]-o[ease(b)])||((aa&&aa[0]===0?1:0)-(ab&&ab[0]===0?1:0))||((xa.neg?1:0)-(xb.neg?1:0))||((walk(a)-(xa.big?3:0))-(walk(b)-(xb.big?3:0)))||((price(a)||999)-(price(b)||999))||((xb.c||0)-(xa.c||0))})}
+function showDest(d){
+  S.dest=d;if(destM)destM.remove();
+  destM=L.marker([d.lat,d.lng],{icon:icon('<div class="dest">📍</div>'),zIndexOffset:2000,interactive:false}).addTo(TOPL);
+}
+function fitLots(){var pts=[[S.dest.lat,S.dest.lng]];S.lots.slice(0,4).forEach(function(r){pts.push([r[0],r[1]])});
+  M.fitBounds(pts,{paddingTopLeft:[30,130],paddingBottomRight:[30,Math.min(innerHeight*0.55,420)],maxZoom:17,animate:false})}
+var PRE={};
+function search(q,ll){
   if(!TOK){status("這個網址少了密語，請從 LINE 秘書傳的連結打開");return}
-  var my=++S.seq,t=performance.now();S.judging=true;$("#miss").hidden=true;$("#cands").hidden=true;
-  if(!quiet)status('<span class="spin"></span>找停車場中…');
+  var my=++S.seq,t=performance.now();$("#cands").innerHTML="";
+  status('<span class="spin"></span>找「'+esc(q||ll.name)+'」…');
+  var pre=!ll&&PRE[q];delete PRE[q];
   var p=ll?{lat:ll.lat,lng:ll.lng,name:ll.name}:{q:q};
-  var pre=!ll&&PRE[q];delete PRE[q];             /* 打字時已經先查了：直接用那一個 */
-  var call=pre?pre.catch(function(){return api("search",p)}):api("search",p);
-  return call.then(function(res){
-    if(my!==S.seq)return;
-    if(res.error){status(esc(res.error));S.judging=false;return}
-    var t1=performance.now();PK.search.push({q:q,list:Math.round(t1-t)});
-    S.dest=res.dest;setLots(res.lots);
-    if(res.dest.cands&&res.dest.cands.length){$("#cands").hidden=false;$("#cands").innerHTML="不是這裡？ "+res.dest.cands.map(function(c,i){return'<button class="chip" type="button" data-c="'+i+'">'+esc(c.name)+'</button>'}).join("");$("#cands").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;var c=res.dest.cands[+b.dataset.c];$("#q").value=c.name;search("@"+c.name,{lat:c.lat,lng:c.lng,name:c.name})}}
-    var key=ll?"@"+(ll.name||""):q;
-    if(!res.need||!res.need.length){S.judging=false;renderList();status("<b>"+esc(res.dest.name)+"</b>・"+res.lots.length+" 間（"+((t1-t)/1000).toFixed(1)+" 秒）");remember(key,res);return}
-    status("<b>"+esc(res.dest.name)+"</b>・"+res.lots.length+' 間（'+((t1-t)/1000).toFixed(1)+' 秒）<span class="spin" style="margin-left:8px"></span>讀評論、判斷好不好停…');
-    var left=res.need.slice(),first=true,tEnd=performance.now()+30000;
-    var round=function(){   /* 讀完一批就先畫一批：每次最多等 2.5 秒 */
-      return api("judge",{ids:left.join("|"),wait:2.5}).then(function(j){
-        if(my!==S.seq)return;var by={};(j.lots||[]).forEach(function(r){by[r.id]=r});
-        var merged=S.lots.map(function(r){return by[r.id]?Object.assign({},r,by[r.id]):r});
-        left=j.pending||[];var done=!left.length||performance.now()>tEnd;
-        if(done)merged.forEach(function(r){if(r.e==="unk"){r.e="ok";r.why="評論沒讀到";r.src=""}});
-        S.judging=!done;setLots(merged,!first);first=false;
-        var t2=performance.now();
-        if(!done){status("<b>"+esc(res.dest.name)+"</b>・"+merged.length+' 間・找到 '+((t1-t)/1000).toFixed(1)+' 秒<span class="spin" style="margin-left:8px"></span>還有 '+left.length+" 間在讀評論");return round()}
-        PK.search[PK.search.length-1].judged=Math.round(t2-t);
-        status("<b>"+esc(res.dest.name)+"</b>・"+merged.length+" 間・找到 "+((t1-t)/1000).toFixed(1)+" 秒・判斷完 "+((t2-t)/1000).toFixed(1)+" 秒");
-        remember(key,{dest:res.dest,lots:merged});
-      });
-    };
-    return round();
-  }).catch(function(e){if(my!==S.seq)return;S.judging=false;status("連不到查停車場的程式（"+esc(e.message||e)+"），等 10 秒再按一次「找」")});
+  (pre?pre.catch(function(){return api("search",p)}):api("search",p)).then(function(res){
+    if(my!==S.seq)return;if(res.error){status(esc(res.error));return}
+    var t1=performance.now();PK.search.push({q:q||ll.name,list:Math.round(t1-t)});
+    showDest(res.dest);S.lots=rank(merge(res.lots||[]));
+    if(S.lots.length){S.sel=key(S.lots[0]);S.cur=S.lots[0];renderCard()}
+    fitLots();draw();
+    remember(q||("@"+ll.name),res.dest);
+    if(res.dest.cands&&res.dest.cands.length)$("#cands").innerHTML='<span class="lbl">不是這裡？</span>'+res.dest.cands.map(function(c,i){return'<button class="chip" type="button" data-c="'+i+'">'+esc(c.name)+'</button>'}).join("");
+    $("#cands").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;var c=res.dest.cands[+b.dataset.c];$("#q").value=c.name;search(null,{lat:c.lat,lng:c.lng,name:c.name})};
+    var head="<b>"+esc(res.dest.name)+"</b>・附近 "+S.lots.length+" 間";
+    var left=(res.need||[]).slice(),tEnd=performance.now()+30000;
+    status(head+"（"+((t1-t)/1000).toFixed(1)+" 秒）"+(left.length?'<span class="spin"></span>讀評論判斷好不好停':"・好不好停都判斷過了"));
+    (function round(){if(!left.length||my!==S.seq)return;
+      api("judge",{ids:left.join("|"),wait:2.5}).then(function(j){if(my!==S.seq)return;
+        merge(j.lots||[]);left=j.pending||[];
+        var done=!left.length||performance.now()>tEnd;
+        if(done)S.lots.forEach(function(r){var x=EXTRA[key(r)];if(x&&x.e==="u"){x.e="o";x.why=x.why||"評論沒讀到"}});
+        var top=S.lots[0];S.lots=rank(S.lots);
+        if(S.cur===top&&S.lots[0]!==top){S.cur=S.lots[0];S.sel=key(S.cur)}   /* 使用者還沒點別間：推薦跟著換成新的第一名 */
+        draw();if(S.cur)renderCard();
+        status(head+(done?"・好不好停判斷完":'<span class="spin"></span>還有 '+left.length+" 間在讀評論"));
+        if(done)PK.search[PK.search.length-1].all=Math.round(performance.now()-t);
+        if(!done)round();
+      }).catch(function(){});
+    })();
+  }).catch(function(){if(my!==S.seq)return;status("連不到查停車場的程式，等 10 秒再找一次")});
 }
 $("#f").addEventListener("submit",function(e){e.preventDefault();var q=$("#q").value.trim();if(q){$("#q").blur();search(q)}});
-
-/* ---------- 邊打字邊先查：停 0.7 秒就先在背景查（中文選字中不送），按「找」時多半已經查完 ---------- */
-var PRE={},preT=null,composing=false;
+var preT=null,composing=false;
 function schedulePre(){clearTimeout(preT);preT=setTimeout(function(){var q=$("#q").value.trim();
   if(q.length<3||PRE[q]||!TOK||/^https?:/.test(q))return;PRE[q]=api("search",{q:q});PRE[q].catch(function(){delete PRE[q]})},700)}
 $("#q").addEventListener("compositionstart",function(){composing=true});
 $("#q").addEventListener("compositionend",function(){composing=false;schedulePre()});
 $("#q").addEventListener("input",function(e){if(!e.isComposing&&!composing)schedulePre()});
+function recent(){return ls("pk_recent2")||[]}
+function remember(q,d){var r=recent().filter(function(x){return x.name!==d.name});r.unshift({q:q,name:d.name,lat:d.lat,lng:d.lng});ls("pk_recent2",r.slice(0,8));chips()}
+function chips(){$("#chips").innerHTML=recent().map(function(x,i){return'<button class="chip" type="button" data-r="'+i+'">🕘 '+esc(x.name.length>12?x.name.slice(0,11)+"…":x.name)+'</button>'}).join("")}
+$("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var x=recent()[+b.dataset.r];if(!x)return;
+  if(x.q.charAt(0)==="@")search(null,{lat:x.lat,lng:x.lng,name:x.name});else{$("#q").value=x.q;search(x.q)}});
 
-/* ---------- 定位：先拿快的（舊位置、不精準）、馬上查；再拿精準的，差 150 公尺以上才重查 ---------- */
-$("#gps").addEventListener("click",function(){
-  if(!navigator.geolocation){status("這支手機不能定位");return}
-  status('<span class="spin"></span>定位中…');var first=null;
-  navigator.geolocation.getCurrentPosition(function(p){first=p.coords;search("",{lat:p.coords.latitude,lng:p.coords.longitude,name:"你現在的位置"})},
-    function(e){status(e.code===1?"沒有定位權限：設定 → 隱私權與安全性 → 定位服務 → Safari 網站 → 使用 App 期間":"定位失敗，改用輸入地名")},{enableHighAccuracy:false,maximumAge:300000,timeout:4000});
-  navigator.geolocation.getCurrentPosition(function(p){if(!first)return;var dy=(p.coords.latitude-first.latitude)*111000,dx=(p.coords.longitude-first.longitude)*101000;
-    if(Math.sqrt(dx*dx+dy*dy)>150)search("",{lat:p.coords.latitude,lng:p.coords.longitude,name:"你現在的位置"},true)},function(){},{enableHighAccuracy:true,maximumAge:0,timeout:10000});
-});
+/* ---------- 定位 ---------- */
+var meM=null;
+function locate(quiet){
+  if(!navigator.geolocation){if(!quiet)status("這支手機不能定位");return}
+  navigator.geolocation.getCurrentPosition(function(p){var ll=[p.coords.latitude,p.coords.longitude];
+    if(meM)meM.remove();meM=L.marker(ll,{icon:icon('<div class="me"></div>'),interactive:false}).addTo(TOPL);M.setView(ll,Math.max(M.getZoom(),16))},
+    function(e){if(!quiet)status(e.code===1?"沒有定位權限：設定 → 隱私權與安全性 → 定位服務 → Safari 網站 → 使用 App 期間":"定位失敗，改用輸入地名")},
+    {enableHighAccuracy:false,maximumAge:300000,timeout:6000});
+}
+$("#gps").addEventListener("click",function(){locate(false)});
 
-/* ---------- 開頁：先畫上次的、預熱連線、再載地圖 ---------- */
-chips();var last=recent()[0];
-if(last){$("#q").value=last.q.indexOf("@")===0?"":last.q;show(last,true)}else if(!TOK){status("這個網址少了密語，請從 LINE 秘書傳的連結打開")}
-PK.open=Math.round(performance.now()-T0);
-warm();
-(window.requestIdleCallback||function(f){setTimeout(f,1)})(loadLeaflet);
+/* ---------- 開頁：先畫手機裡存的、背景換新資料 ---------- */
+chips();setMax();drawNow();PK.open=Math.round(performance.now()-T0);
+if(!TOK)status("這個網址少了密語，請從 LINE 秘書傳的連結打開");
+if(!ls("pk_view")&&navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")locate(true)}).catch(function(){});
+if(TOK){
+  if(!cached||!cached.rows||Date.now()-cached.t>3600e3)loadAll();else setTimeout(loadAll,5000);
+  setTimeout(function(){api("ping",{}).catch(function(){})},800);
+}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
