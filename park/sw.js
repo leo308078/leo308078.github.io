@@ -1,5 +1,5 @@
 /* 停車小工具：頁面和 Leaflet 存在手機上，下次打開不用等網路（頁面先用存的、背景抓新的，下次打開就是新的） */
-var C = "park-v22";   /* 改版就改這個號碼：新的裝好會把開著的頁面直接換成新版 */
+var C = "park-v23";   /* 改版就改這個號碼：新的裝好會把開著的頁面直接換成新版 */
 var SHELL = ["./", "./index.html", "./icon.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"];

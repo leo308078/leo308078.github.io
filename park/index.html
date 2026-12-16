@@ -150,6 +150,7 @@ function isHol(){var d=new Date(),w=d.getDay(),k=d.getFullYear()+"-"+("0"+(d.get
 function two(r){var x=X(r),a=x.ph||r[3],b=x.phh||((!x.ph||x.ph===r[3])&&r.H)||0;return[a||0,b===a?0:b]}
 function setAll(d){(d.hdays||[]).forEach(function(k){HD[k]=1});(d.hsz||[]).forEach(function(i){if(d.rows[i])d.rows[i].Z=1});
   if(d.hol)d.rows.forEach(function(r,i){if(d.hol[i])r.H=d.hol[i]});
+  (d.free||[]).forEach(function(i){if(d.rows[i])d.rows[i].F=1});                          /* 免費的（展業一路、新月沙灣…） */
   if(d.pn)Object.keys(d.pn).forEach(function(i){if(d.rows[i])d.rows[i].PN=d.pn[i]});      /* 價錢是誰說的、多久以前 */
   if(d.tot)d.rows.forEach(function(r,i){if(d.tot[i])r.T=d.tot[i]});   /* 總共幾格（12-16 Leo：「你看他還有顯示總車位數」） */
   ROWS=d.rows.concat(ROWS.filter(function(r){return r._s}));PK.rows=ROWS.length;LINES=d.lines||{};RL=[];
@@ -176,7 +177,7 @@ function avShow(a){return!!a&&(typeof a[0]==="number"||!!lvOf(a))}          /* �
 function fullLv(a){return!a?0:a[0]===0?2:lvOf(a)==="快滿"?1:0}             /* 2＝滿、1＝快滿（排後面但不跳過）、0＝其他；null 不當 0 */
 function loadAll(){if(!TOK)return;
   if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
-  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,tot:d.tot,hol:d.hol,hsz:d.hsz,hdays:d.hdays,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
+  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,tot:d.tot,hol:d.hol,hsz:d.hsz,pn:d.pn,free:d.free,hdays:d.hdays,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
     setAll(d);draw();
     if(!S.dest&&/全台停車場/.test($("#status").textContent))status("")}}).catch(function(){if(!ROWS.length)status("連不到停車場資料，等 10 秒再打開一次")})}
 
@@ -196,7 +197,7 @@ function visible(r){
   if(S.sel===key(r))return true;
   var e=ease(r);if(e==="b")return false;
   if(S.goodOnly&&e!=="g")return false;
-  var p=price(r);if(S.max<999&&(!p||p>S.max))return false;
+  var p=price(r);if(S.max<999&&!r.F&&(!p||p>S.max))return false;
   return true;
 }
 var drawT=null;
@@ -216,7 +217,7 @@ function drawNow(){
     });
   }else{                                           /* 放大：泡泡互相蓋到的，後面的改成小圓點（再放大就展開） */
     var inL={};S.lots.forEach(function(r){inL[key(r)]=1});
-    var pr=function(r){var k=key(r);return(S.sel===k?0:inL[k]?1:isRoad(r)?5:ease(r)==="g"?2:price(r)?3:4)};
+    var pr=function(r){var k=key(r);return(S.sel===k?0:inL[k]?1:isRoad(r)?5:ease(r)==="g"?2:price(r)||r.F?3:4)};
     vis.sort(function(a,b){return pr(a)-pr(b)});
     var placed=[];
     vis.slice(0,400).forEach(function(r){
@@ -226,7 +227,7 @@ function drawNow(){
         if(avShow(ra)&&(z>=17||!placed.some(function(q){return rb[0]<q[2]&&rb[2]>q[0]&&rb[1]<q[3]&&rb[3]>q[1]}))){placed.push(rb);roadAv(r)}else dot(r);
         return}
       var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
-      var w=(p?String(p).length*8+(cap(r)?34:24):22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
+      var w=(r.F?42:p?String(p).length*8+(cap(r)?34:24):22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
       var hit=false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){hit=true;break}}
       if(hit&&pr(r)>0){dot(r);return}
       placed.push(bx);pin(r);
@@ -247,8 +248,8 @@ function drawRoads(z,b){                              /* 路邊收費路段：�
 function pin(r){
   var k=key(r),p=price(r),e=ease(r),a=avOf(r),sel=S.sel===k;
   var lv=lvOf(a),badge=!a?"":a[0]===0?'<i class="full">滿</i>':typeof a[0]==="number"?'<i>剩'+a[0]+'</i>':lv?'<i'+(LVC[lv]?' class="'+LVC[lv]+'"':"")+'>'+lv+'</i>':"";
-  var cls="pp"+(p&&!cap(r)?"":" none")+(isRoad(r)?" rd":e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
-  L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?(cap(r)?"≤$":"$")+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
+  var cls="pp"+(r.F||p&&!cap(r)?"":" none")+(isRoad(r)?" rd":e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
+  L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(r.F?"免費":p?(cap(r)?"≤$":"$")+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
 }
 function roadAv(r){var a=avOf(r),lv=lvOf(a);
   L.marker([r[0],r[1]],{icon:icon('<div class="rav'+(a[0]===0?" full":"")+'">'+(a[0]===0?"滿":lv||"剩"+a[0])+'</div>')}).on("click",function(){open(r)}).addTo(LAY);
@@ -298,6 +299,7 @@ function placeHref(r){var h=X(r).href||"";if(isRoad(r))h="https://www.google.com
 function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
 function money(r){var x=X(r),p=two(r),h=isHol();
+  if(r.F)return'💰 <b>免費</b> <small>（'+esc(r.PN||"")+'）</small>';
   if(old(r)&&(p[0]||p[1]))return'💰 查不到現場價錢 <small>（舊資料寫每小時 '+(p[0]||p[1])+' 元，不一定準，看門口牌子）</small>';
   if(cap(r)&&(p[0]||p[1]))return'💰 查不到現場價錢 <small>（業者跟政府登記的上限是每小時 '+(p[0]||p[1])+' 元，現場多半比較便宜，看門口牌子）</small>';
   var
@@ -332,7 +334,7 @@ function renderCard(){
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
-    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?(cap(l)?"最多 $":"$")+p+"・":"")+(l.T?l.T+" 位・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
+    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(l.F?"免費・":p?(cap(l)?"最多 $":"$")+p+"・":"")+(l.T?l.T+" 位・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
   c.innerHTML='<div class="top"><div class="nm">'+(idx>=0?(idx+1)+". ":"")+ esc(isRoad(r)?r[2].slice(3):r[2])+'</div><button class="x" type="button" id="cx" aria-label="關掉">✕</button></div>'+
     '<div class="meta"><span class="tag '+(isRoad(r)?"rd":e)+'">'+(isRoad(r)?"路邊停車格":LBL[e])+'</span>'+roadNow(r)+(w?"離目的地走路約 "+w+" 分":"")+(x.r?"・★"+x.r+"（"+x.c+" 則）":"")+(x.open?"・"+esc(x.open):"")+'</div>'+
     '<div class="money">'+money(r)+'</div>'+avl+
@@ -362,11 +364,11 @@ function bestNear(){
   for(var i=0;i<ROWS.length;i++){var r=ROWS[i];
     if(Math.abs(r[0]-o.lat)>0.012||Math.abs(r[1]-o.lng)>0.013)continue;
     if(isRoad(r))continue;var e=ease(r);if(e==="b"||(S.goodOnly&&e!=="g"))continue;
-    var p=price(r);if(S.max<999&&(!p||p>S.max))continue;
+    var p=price(r);if(S.max<999&&!r.F&&(!p||p>S.max))continue;
     var a=avOf(r);if(a&&a[0]===0)continue;var nf=fullLv(a)===1?200:0;   /* 快滿：多算 200 公尺，排後面但不跳過 */
     var d=dist(o.lat,o.lng,r[0],r[1]);if(d>1200)continue;
     var src=X(r).src||r[9]||"",weak=e==="g"&&/只有/.test(src);   /* 根據只有 1 句的好停：證據多的先（12-15 問過 Muse、Duet） */
-    var s=d+(e==="g"?(weak?150:0):400)+(p?0:60)+nf;
+    var s=d+(e==="g"?(weak?150:0):400)+(p||r.F?0:60)+nf;
     if(s<bs){bs=s;best=r}
   }
   return best;
@@ -402,7 +404,7 @@ function merge(lots){
   });
 }
 function rank(rs){var o={g:0,o:1,u:1,b:2};return rs.slice().sort(function(a,b){var xa=X(a),xb=X(b),aa=avOf(a),ab=avOf(b);
-  return(o[ease(a)]-o[ease(b)])||(fullLv(aa)-fullLv(ab))||((xa.neg?1:0)-(xb.neg?1:0))||((walk(a)-(xa.big?3:0))-(walk(b)-(xb.big?3:0)))||((price(a)||999)-(price(b)||999))||((xb.c||0)-(xa.c||0))})}
+  return(o[ease(a)]-o[ease(b)])||(fullLv(aa)-fullLv(ab))||((xa.neg?1:0)-(xb.neg?1:0))||((walk(a)-(xa.big?3:0))-(walk(b)-(xb.big?3:0)))||((a.F?1:price(a)||999)-(b.F?1:price(b)||999))||((xb.c||0)-(xa.c||0))})}
 function showDest(d){
   S.dest=d;if(destM)destM.remove();
   destM=L.marker([d.lat,d.lng],{icon:icon('<div class="dest">📍</div>'),zIndexOffset:2000,interactive:false}).addTo(TOPL);
