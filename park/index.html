@@ -142,7 +142,13 @@ function api(path,params,retried){
    EXTRA：搜尋、讀完評論才有的細節（理由、評論原句、走幾分…），用 key 對到那一列 */
 var ROWS=[],EXTRA={},AV={},S={dest:null,sel:null,cur:null,lots:[],seq:0,max:999,goodOnly:false};
 var LINES={},RL=[];                                /* 路邊路段的線：id → [[[緯,經],…],…]（新竹市、新竹縣） */
-function setAll(d){if(d.tot)d.rows.forEach(function(r,i){if(d.tot[i])r.T=d.tot[i]});   /* 總共幾格（12-16 Leo：「你看他還有顯示總車位數」） */
+var HD={};                                          /* 國定假日（後端給的官方辦公日曆） */
+function isHol(){var d=new Date(),w=d.getDay(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);return w===0||w===6||!!HD[k]}
+/* 平日價、假日價（12-16 Leo：「平日假日有些價格有差的你也要顯示吧」）→ [平日, 假日]，一樣或不知道的第二個是 0 */
+function two(r){var x=X(r),a=x.ph||r[3],b=x.phh||((!x.ph||x.ph===r[3])&&r.H)||0;return[a||0,b===a?0:b]}
+function setAll(d){(d.hdays||[]).forEach(function(k){HD[k]=1});(d.hsz||[]).forEach(function(i){if(d.rows[i])d.rows[i].Z=1});
+  if(d.hol)d.rows.forEach(function(r,i){if(d.hol[i])r.H=d.hol[i]});
+  if(d.tot)d.rows.forEach(function(r,i){if(d.tot[i])r.T=d.tot[i]});   /* 總共幾格（12-16 Leo：「你看他還有顯示總車位數」） */
   ROWS=d.rows.concat(ROWS.filter(function(r){return r._s}));PK.rows=ROWS.length;LINES=d.lines||{};RL=[];
   ROWS.forEach(function(r){var l=LINES[r[6]];if(l)RL.push({r:r,l:l,b:L.latLngBounds([].concat.apply([],l))})})}
 function saveAll(d){try{localStorage.removeItem("pk_all")}catch(e){}
@@ -150,7 +156,7 @@ function saveAll(d){try{localStorage.removeItem("pk_all")}catch(e){}
 function key(r){return r[6]||(r[0].toFixed(5)+","+r[1].toFixed(5))}
 function X(r){return EXTRA[key(r)]||{}}
 function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
-function price(r){return X(r).ph||r[3]}
+function price(r){var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
 function avOf(r){var a=r[6]&&AV[r[6]];if(a)return a;var x=X(r);return x.av!=null?[x.av,x.tot,x.avt]:null}
 /* 12-16 /avail 每筆擴充成 [av,tot,at,lv,src]：av 可能是 null（業者只給大概），lv＝多／普通／快滿，src＝來源名；舊三格照舊 */
 var LVC={"多":"","普通":"mid","快滿":"low"};
@@ -159,7 +165,7 @@ function avShow(a){return!!a&&(typeof a[0]==="number"||!!lvOf(a))}          /* �
 function fullLv(a){return!a?0:a[0]===0?2:lvOf(a)==="快滿"?1:0}             /* 2＝滿、1＝快滿（排後面但不跳過）、0＝其他；null 不當 0 */
 function loadAll(){if(!TOK)return;
   if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
-  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,tot:d.tot,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
+  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,tot:d.tot,hol:d.hol,hsz:d.hsz,hdays:d.hdays,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
     setAll(d);draw();
     if(!S.dest&&/全台停車場/.test($("#status").textContent))status("")}}).catch(function(){if(!ROWS.length)status("連不到停車場資料，等 10 秒再打開一次")})}
 
@@ -264,10 +270,13 @@ function placeHref(r){var h=X(r).href||"";if(isRoad(r))h="https://www.google.com
   var bare=h.replace(/^https?:\/\//,"");return IOS?"comgooglemapsurl://"+bare:h}
 function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
-function money(r){var x=X(r);
-  if(x.ph&&x.psrc==="官方")return'💰 每小時 <b>'+x.ph+'</b> 元 <small>（官方資料'+(x.po?"："+esc(x.po):"")+'）</small>';
-  if(x.ph)return'💰 每小時約 <b>'+x.ph+'</b> 元 <small>（評論說'+(x.p?"：「"+esc(x.p)+"」":"")+'，不是官方價）</small>';
-  if(r[3])return'💰 每小時'+(r[5]==="評"?"約":"")+' <b>'+r[3]+'</b> 元 <small>（'+(r[5]==="官"?"政府公開資料":r[5]==="業"?"業者官網公告":"評論說，不是官方價")+'）</small>';
+function money(r){var x=X(r),p=two(r),h=isHol(),
+    src=x.ph?(x.psrc==="官方"?"官方資料"+(x.po&&!p[1]?"："+esc(x.po):""):x.psrc==="業者官網"?"業者官網公告":"評論說"+(x.p?"：「"+esc(x.p)+"」":"")+"，不是官方價")
+       :r[5]==="官"?"政府公開資料":r[5]==="業"?"業者官網公告":r[5]?"評論說，不是官方價":"公開資料",
+    ab=x.ph?x.psrc!=="官方"&&x.psrc!=="業者官網":r[5]==="評";
+  if(p[0]&&p[1])return'💰 '+(h?"平日 "+p[0]+" 元・<b>假日 "+p[1]+"</b> 元":"<b>平日 "+p[0]+"</b> 元・假日 "+p[1]+" 元")+'／每小時 <small>（今天算'+(h?"假日":"平日")+'；'+src+'）</small>';
+  if(p[1])return'💰 假日每小時 <b>'+p[1]+'</b> 元 <small>（平日的價錢沒寫清楚；'+src+'）</small>';
+  if(p[0])return'💰 每小時'+(ab?"約":"")+' <b>'+p[0]+'</b> 元 <small>（'+src+'）</small>';
   if(x.po)return'💰 <small>官方資料：'+esc(x.po)+'</small>';
   return'<small>💰 查不到價錢</small>';
 }
@@ -285,7 +294,7 @@ function renderCard(){
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
     if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
-    avl='<div class="avl none">🅿️ '+(r.T?"總共 <b>"+r.T+"</b> "+(isRoad(r)?"格":"位")+"　":"")+(!hasSrc?(r.T?"剩幾位沒有資料":"這裡沒有即時空位資料"):avD[r[7]]?(r.T?"現在沒回報剩幾位":"這裡現在沒回報空位"):"空位讀取中…")+'</div>';
+    avl='<div class="avl none">🅿️ '+(r.T?"總共 <b>"+r.T+"</b> "+(isRoad(r)?"格":"位")+"　":"")+(!hasSrc?(r.Z?"剩幾位要等市府系統恢復（12/15 起停更）":r.T?"剩幾位沒有資料":"這裡沒有即時空位資料"):avD[r[7]]?(r.T?"現在沒回報剩幾位":"這裡現在沒回報空位"):"空位讀取中…")+'</div>';
     /* 遠百官網自己有寫剩幾格，但擋程式抓 → 放一顆按鈕開過去看 */
     if(/遠百|遠東百貨/.test(r[2])){var fs=/竹北/.test(r[2])?"tw/72/MallInfo":/新竹/.test(r[2])?"tw/42/MallInfo":/高雄/.test(r[2])?"tw/51/MallInfo":"";
       avl+='<a style="display:block;margin:6px 0 10px;padding:9px 12px;border:1px solid #cfd6de;border-radius:12px;color:var(--blue);font-weight:700;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.feds.com.tw/'+fs+'">到遠百官網看現在剩幾格</a>'}}
@@ -349,13 +358,15 @@ var destM=null;
 function status(h){$("#status").innerHTML=h}
 var EMAP={good:"g",ok:"o",bad:"b",unk:"u"};
 function isRoad(r){return(r[2]||"").indexOf("路邊・")===0}
+var TOWER=/停車塔|機械|塔式|升降/;                     /* 巨城旁邊 Google 有一個「Big City 停車塔」：它的「難停」不能套到整個巨城 */
 function merge(lots){
   return lots.map(function(l){
     var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?(l.psrc==="官方"?"官":"評"):"","",""],hit=null;
-    var bd=1e9;for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004&&!isRoad(y)){var dd=dist(y[0],y[1],r[0],r[1]);if(dd<bd){bd=dd;hit=y}}}   /* 挑最近的；路邊路段不是停車場，不拿來對 */
+    var bd=1e9;for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004&&!isRoad(y)&&!(TOWER.test(l.n)&&!TOWER.test(y[2]))){var dd=dist(y[0],y[1],r[0],r[1]);if(dd<bd){bd=dd;hit=y}}}   /* 挑最近的；路邊路段不是停車場，不拿來對 */
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
-    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,id:l.id});
+    if(l.T&&!row.T)row.T=l.T;
+    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,phh:l.phh,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,id:l.id});
     return row;
   });
 }
