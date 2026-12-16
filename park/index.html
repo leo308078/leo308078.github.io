@@ -158,6 +158,8 @@ function saveAll(d){try{localStorage.removeItem("pk_all")}catch(e){}
 function key(r){return r[6]||(r[0].toFixed(5)+","+r[1].toFixed(5))}
 function X(r){return EXTRA[key(r)]||{}}
 function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
+/* 限＝民營停車場跟政府登記的上限，不是現場收的錢（12-16 Leo：文昌停車場登記 200、現場 40）→ 圖釘寫「≤$200」 */
+function cap(r){var x=X(r);return x.ph?x.psrc==="登記上限":r[5]==="限"}
 function price(r){var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
 var STK={},AOK={},OLD=30*60;                              /* AOK：每個來源後端上次抓成功的時間（秒）；超過 30 分鐘的不顯示，寧可空著 */
 function avT(r,a){return(a&&a[5])||AOK[r[7]]||0}
@@ -221,7 +223,7 @@ function drawNow(){
         if(avShow(ra)&&(z>=17||!placed.some(function(q){return rb[0]<q[2]&&rb[2]>q[0]&&rb[1]<q[3]&&rb[3]>q[1]}))){placed.push(rb);roadAv(r)}else dot(r);
         return}
       var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
-      var w=(p?String(p).length*8+24:22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
+      var w=(p?String(p).length*8+(cap(r)?34:24):22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
       var hit=false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){hit=true;break}}
       if(hit&&pr(r)>0){dot(r);return}
       placed.push(bx);pin(r);
@@ -242,8 +244,8 @@ function drawRoads(z,b){                              /* 路邊收費路段：�
 function pin(r){
   var k=key(r),p=price(r),e=ease(r),a=avOf(r),sel=S.sel===k;
   var lv=lvOf(a),badge=!a?"":a[0]===0?'<i class="full">滿</i>':typeof a[0]==="number"?'<i>剩'+a[0]+'</i>':lv?'<i'+(LVC[lv]?' class="'+LVC[lv]+'"':"")+'>'+lv+'</i>':"";
-  var cls="pp"+(p?"":" none")+(isRoad(r)?" rd":e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
-  L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?"$"+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
+  var cls="pp"+(p&&!cap(r)?"":" none")+(isRoad(r)?" rd":e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
+  L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?(cap(r)?"≤$":"$")+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
 }
 function roadAv(r){var a=avOf(r),lv=lvOf(a);
   L.marker([r[0],r[1]],{icon:icon('<div class="rav'+(a[0]===0?" full":"")+'">'+(a[0]===0?"滿":lv||"剩"+a[0])+'</div>')}).on("click",function(){open(r)}).addTo(LAY);
@@ -292,7 +294,9 @@ function placeHref(r){var h=X(r).href||"";if(isRoad(r))h="https://www.google.com
   var bare=h.replace(/^https?:\/\//,"");return IOS?"comgooglemapsurl://"+bare:h}
 function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
-function money(r){var x=X(r),p=two(r),h=isHol(),
+function money(r){var x=X(r),p=two(r),h=isHol();
+  if(cap(r)&&(p[0]||p[1]))return'💰 查不到現場價錢 <small>（業者跟政府登記的上限是每小時 '+(p[0]||p[1])+' 元，現場多半比較便宜，看門口牌子）</small>';
+  var
     src=x.ph?(x.psrc==="官方"?"官方資料"+(x.po&&!p[1]?"："+esc(x.po):""):x.psrc==="業者官網"?"業者官網公告":"評論說"+(x.p?"：「"+esc(x.p)+"」":"")+"，不是官方價")
        :r[5]==="官"?"政府公開資料":r[5]==="業"?"業者官網公告":r[5]?"評論說，不是官方價":"公開資料",
     ab=x.ph?x.psrc!=="官方"&&x.psrc!=="業者官網":r[5]==="評";
@@ -323,7 +327,7 @@ function renderCard(){
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
-    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?"$"+p+"・":"")+(l.T?l.T+" 位・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
+    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?(cap(l)?"最多 $":"$")+p+"・":"")+(l.T?l.T+" 位・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
   c.innerHTML='<div class="top"><div class="nm">'+(idx>=0?(idx+1)+". ":"")+ esc(isRoad(r)?r[2].slice(3):r[2])+'</div><button class="x" type="button" id="cx" aria-label="關掉">✕</button></div>'+
     '<div class="meta"><span class="tag '+(isRoad(r)?"rd":e)+'">'+(isRoad(r)?"路邊停車格":LBL[e])+'</span>'+roadNow(r)+(w?"離目的地走路約 "+w+" 分":"")+(x.r?"・★"+x.r+"（"+x.c+" 則）":"")+(x.open?"・"+esc(x.open):"")+'</div>'+
     '<div class="money">'+money(r)+'</div>'+avl+
@@ -383,7 +387,7 @@ function isRoad(r){return(r[2]||"").indexOf("路邊・")===0}
 var TOWER=/停車塔|機械|塔式|升降/;                     /* 巨城旁邊 Google 有一個「Big City 停車塔」：它的「難停」不能套到整個巨城 */
 function merge(lots){
   return lots.map(function(l){
-    var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?(l.psrc==="官方"?"官":"評"):"","",""],hit=null;
+    var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?({"官方":"官","業者官網":"業","登記上限":"限"}[l.psrc]||"評"):"","",""],hit=null;
     var bd=1e9;for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004&&!isRoad(y)&&!(TOWER.test(l.n)&&!TOWER.test(y[2]))){var dd=dist(y[0],y[1],r[0],r[1]);if(dd<bd){bd=dd;hit=y}}}   /* 挑最近的；路邊路段不是停車場，不拿來對 */
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
@@ -464,7 +468,8 @@ if(!TOK)status("這個網址少了密語，請從 LINE 秘書傳的連結打開"
 if(!ls("pk_view")&&navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")locate(true)}).catch(function(){});
 if(TOK){
   (window.caches?caches.open("park-data").then(function(c){return c.match("./__all.json")}).then(function(r){return r?r.json():null}).catch(function(){return null}):Promise.resolve(null))
-  .then(function(d){if(d&&d.rows&&!ROWS.length){setAll(d);draw()}                       /* 先用手機裡存的，馬上有圖釘；再到背景換新 */
+  .then(function(d){if(d&&d.pv!==2)d=null;                             /* 手機裡存的是舊規則的價錢（登記上限當成時價）→ 不用，直接抓新的 */
+    if(d&&d.rows&&!ROWS.length){setAll(d);draw()}                       /* 先用手機裡存的，馬上有圖釘；再到背景換新 */
     if(!d||!d.rows||Date.now()-d.t>3600e3)loadAll();else setTimeout(loadAll,5000)});
   setTimeout(function(){api("ping",{}).catch(function(){})},800);
 }
