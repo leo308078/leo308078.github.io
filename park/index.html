@@ -161,7 +161,9 @@ function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
 function price(r){var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
 var STK={},AOK={},OLD=30*60;                              /* AOK：每個來源後端上次抓成功的時間（秒）；超過 30 分鐘的不顯示，寧可空著 */
 function avT(r,a){return(a&&a[5])||AOK[r[7]]||0}
-function avOf(r){if(r[6]&&STK[r[6]])return null;var a=r[6]&&AV[r[6]];if(a)return Date.now()/1000-avT(r,a)<OLD?a:null;var x=X(r);return x.av!=null&&Date.now()/1000-x.avs<OLD?[x.av,x.tot,x.avt]:null}
+/* 剩的比政府登記的總車位還多 → 假的（俥亭新竹光復寫剩 500，市府登記只有 47 位） */
+function tooMany(r,n){return typeof n==="number"&&r.T>0&&n>r.T*1.1+3}
+function avOf(r){if(r[6]&&STK[r[6]])return null;var a=r[6]&&AV[r[6]];if(a)return Date.now()/1000-avT(r,a)<OLD&&!tooMany(r,a[0])?a:null;var x=X(r);return x.av!=null&&!tooMany(r,x.av)&&Date.now()/1000-x.avs<OLD?[x.av,x.tot,x.avt]:null}
 /* 12-16 /avail 每筆擴充成 [av,tot,at,lv,src]：av 可能是 null（業者只給大概），lv＝多／普通／快滿，src＝來源名；舊三格照舊 */
 var LVC={"多":"","普通":"mid","快滿":"low"};
 function lvOf(a){return a&&a[0]==null&&a[3]&&LVC.hasOwnProperty(a[3])?a[3]:null}
@@ -314,7 +316,7 @@ function renderCard(){
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
     if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
-    avl='<div class="avl none">🅿️ '+(r.T?"總共 <b>"+r.T+"</b> "+(isRoad(r)?"格":"位")+"　":"")+(!hasSrc?(r.Z?"剩幾位要等市府系統恢復（12/15 起停更）":r.T?"剩幾位沒有資料":"這裡沒有即時空位資料"):STK[r[6]]?"業者給的剩餘數字一直沒變過，不可信，先不顯示":avD[r[7]]?(r.T?"現在沒回報剩幾位":"這裡現在沒回報空位"):"空位讀取中…")+'</div>';
+    avl='<div class="avl none">🅿️ '+(r.T?"總共 <b>"+r.T+"</b> "+(isRoad(r)?"格":"位")+"　":"")+(!hasSrc?(r.Z?"剩幾位要等市府系統恢復（12/15 起停更）":r.T?"剩幾位沒有資料":"這裡沒有即時空位資料"):STK[r[6]]?"業者給的剩餘數字一直沒變過，不可信，先不顯示":AV[r[6]]&&tooMany(r,AV[r[6]][0])?"業者寫剩 "+AV[r[6]][0]+" 位，比登記的總數還多，不可信，先不顯示":avD[r[7]]?(r.T?"現在沒回報剩幾位":"這裡現在沒回報空位"):"空位讀取中…")+'</div>';
     /* 遠百官網自己有寫剩幾格，但擋程式抓 → 放一顆按鈕開過去看 */
     if(/遠百|遠東百貨/.test(r[2])){var fs=/竹北/.test(r[2])?"tw/72/MallInfo":/新竹/.test(r[2])?"tw/42/MallInfo":/高雄/.test(r[2])?"tw/51/MallInfo":"";
       avl+='<a style="display:block;margin:6px 0 10px;padding:9px 12px;border:1px solid #cfd6de;border-radius:12px;color:var(--blue);font-weight:700;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.feds.com.tw/'+fs+'">到遠百官網看現在剩幾格</a>'}}
