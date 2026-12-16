@@ -202,9 +202,10 @@ function drawNow(){
     vis.sort(function(a,b){return pr(a)-pr(b)});
     var placed=[];
     vis.slice(0,400).forEach(function(r){
-      if(isRoad(r)&&S.sel!==key(r)){                /* 12-16 Leo：「路邊停車格不要直接在地圖顯示價格 我點下去才顯示」→ 有線的只留線、沒線的小紫點；放到最大且有即時的才寫「剩N」 */
+      if(isRoad(r)&&S.sel!==key(r)){                /* 12-16 Leo：「路邊停車格不要直接在地圖顯示價格 我點下去才顯示」→ 有線的只留線、沒線的小紫點；有即時而且放得下的寫「剩N」（不寫價錢） */
         if(LINES[r[6]])return;
-        if(z>=17&&avShow(avOf(r)))roadAv(r);else dot(r);
+        var ra=avOf(r),rq=M.latLngToContainerPoint([r[0],r[1]]),rb=[rq.x-21,rq.y-11,rq.x+21,rq.y+11];   /* 放得下就寫「剩N」，會壓到別人的就留紫點 */
+        if(avShow(ra)&&(z>=17||!placed.some(function(q){return rb[0]<q[2]&&rb[2]>q[0]&&rb[1]<q[3]&&rb[3]>q[1]}))){placed.push(rb);roadAv(r)}else dot(r);
         return}
       var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
       var w=(p?String(p).length*8+24:22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
@@ -283,7 +284,10 @@ function renderCard(){
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
     if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
-    avl='<div class="avl none">🅿️ '+(!hasSrc?"這裡沒有即時空位資料":avD[r[7]]?"這裡現在沒回報空位":"空位讀取中…")+'</div>'}
+    avl='<div class="avl none">🅿️ '+(!hasSrc?"這裡沒有即時空位資料":avD[r[7]]?"這裡現在沒回報空位":"空位讀取中…")+'</div>';
+    /* 遠百官網自己有寫剩幾格，但擋程式抓 → 放一顆按鈕開過去看 */
+    if(/遠百|遠東百貨/.test(r[2])){var fs=/竹北/.test(r[2])?"tw/72/MallInfo":/新竹/.test(r[2])?"tw/42/MallInfo":/高雄/.test(r[2])?"tw/51/MallInfo":"";
+      avl+='<a style="display:block;margin:6px 0 10px;padding:9px 12px;border:1px solid #cfd6de;border-radius:12px;color:var(--blue);font-weight:700;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.feds.com.tw/'+fs+'">到遠百官網看現在剩幾格</a>'}}
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
