@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 .tag.g{background:#dcfce7;color:#15803d}.tag.o,.tag.u{background:#fef3c7;color:#a16207}.tag.b{background:#eceae5;color:#6b7280}
 .meta{color:var(--mute);font-size:13.5px;margin:6px 0 0}
 .money{margin:8px 0 0;font-size:15px}.money b{font-size:20px}.money small,.why small{color:var(--mute);font-size:12.5px}
-.avl{margin:6px 0 0;font-size:15px;color:var(--good)}.avl b{font-size:19px}.avl.full,.avl.low{color:#b91c1c}.avl.mid{color:#b45309}.avl small{color:var(--mute);font-size:12.5px}
+.avl{margin:6px 0 0;font-size:15px;color:var(--good)}.avl b{font-size:19px}.avl.full,.avl.low{color:#b91c1c}.avl.mid{color:#b45309}.avl.none{color:var(--mute);font-size:13.5px}.avl small{color:var(--mute);font-size:12.5px}
 .why{margin:6px 0 0;font-size:14px}
 .qt{margin:5px 0 0;font-size:13.5px;color:#374151;background:#f8f7f3;border-left:3px solid var(--line);padding:5px 8px;border-radius:0 8px 8px 0}
 .nav{display:flex;align-items:center;justify-content:center;margin-top:11px;background:var(--blue);color:#fff;text-decoration:none;font-size:18px;font-weight:800;border-radius:14px;min-height:54px;-webkit-tap-highlight-color:transparent}
@@ -213,7 +213,7 @@ function dot(r){
 M.on("moveend",draw);
 
 /* ---------- 即時空位：放大到 15 以上、畫面上有「有即時的來源」才問；每個來源一分鐘最多問一次（拖到別的縣市馬上問新的） ---------- */
-var avA={},LIVE={Taipei:1,Taichung:1};      /* 有即時空位的縣市／來源：後端 /all 給的清單為準（12-16 起會越接越多） */
+var avA={},avD={},LIVE={Taipei:1,Taichung:1};      /* 有即時空位的縣市／來源：後端 /all 給的清單為準（12-16 起會越接越多）；avD＝這個來源上次問完的時間（卡片分「讀取中」和「沒回報」） */
 (ls("pk_live")||[]).forEach(function(c){LIVE[c]=1});
 function wantAvail(vis){
   if(M.getZoom()<15||!TOK)return;
@@ -221,7 +221,8 @@ function wantAvail(vis){
   cs.forEach(function(k){avA[k]=now});askAvail(cs,0);
 }
 function askAvail(cs,n){
-  api("avail",{cities:cs.join(",")}).then(function(d){if(d&&d.av){Object.assign(AV,d.av);draw();if(S.cur)renderCard()}
+  api("avail",{cities:cs.join(",")}).then(function(d){var lt=(d&&d.late)||[];cs.forEach(function(k){if(lt.indexOf(k)<0||n>=5)avD[k]=Date.now()});
+    if(d&&d.av){Object.assign(AV,d.av);draw()}if(S.cur)renderCard();
     if(d&&d.late&&d.late.length&&n<5)setTimeout(function(){askAvail(d.late,n+1)},[3,5,10,20,30][n]*1000)}).catch(function(){cs.forEach(function(k){avA[k]=0})});
 }
 
@@ -248,6 +249,10 @@ function renderCard(){
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
   var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
     :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b> <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
+  /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
+  if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
+    if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
+    avl='<div class="avl none">🅿️ '+(!hasSrc?"這裡沒有即時空位資料":avD[r[7]]?"這裡現在沒回報空位":"空位讀取中…")+'</div>'}
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
