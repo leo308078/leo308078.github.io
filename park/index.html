@@ -47,6 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 .pp.sel{border-color:var(--blue);background:#e8f0fe;transform:translate(-50%,calc(-100% - 6px)) scale(1.18)}.pp.sel::after{border-top-color:var(--blue)}
 .pp i{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--good);border-radius:6px;padding:0 4px;line-height:15px}
 .pp i.full{background:#dc2626}
+.pp i.mid{background:#f59e0b}.pp i.low{background:#dc2626}
 .dot{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#9aa3ad;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.35)}.dot.g{background:var(--good)}
 #cands{align-items:center}#cands .lbl{flex:none;white-space:nowrap;font-size:12.5px;background:#fff;border-radius:8px;padding:2px 6px}
 .cl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--blue);color:#fff;font:800 13px/28px -apple-system,sans-serif;text-align:center;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -142,6 +143,11 @@ function X(r){return EXTRA[key(r)]||{}}
 function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
 function price(r){return X(r).ph||r[3]}
 function avOf(r){var a=r[6]&&AV[r[6]];if(a)return a;var x=X(r);return x.av!=null?[x.av,x.tot,x.avt]:null}
+/* 12-16 /avail 每筆擴充成 [av,tot,at,lv,src]：av 可能是 null（業者只給大概），lv＝多／普通／快滿，src＝來源名；舊三格照舊 */
+var LVC={"多":"","普通":"mid","快滿":"low"};
+function lvOf(a){return a&&a[0]==null&&a[3]&&LVC.hasOwnProperty(a[3])?a[3]:null}
+function avShow(a){return!!a&&(typeof a[0]==="number"||!!lvOf(a))}          /* 有東西可以顯示（剩幾格或大概） */
+function fullLv(a){return!a?0:a[0]===0?2:lvOf(a)==="快滿"?1:0}             /* 2＝滿、1＝快滿（排後面但不跳過）、0＝其他；null 不當 0 */
 function loadAll(){if(!TOK)return;
   if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
   api("all",{}).then(function(d){if(d&&d.rows){ls("pk_all",{t:Date.now(),rows:d.rows});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
@@ -184,7 +190,7 @@ function drawNow(){
     var placed=[];
     vis.slice(0,400).forEach(function(r){
       var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
-      var w=(p?String(p).length*8+24:22)+(avOf(r)?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
+      var w=(p?String(p).length*8+24:22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
       var hit=false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){hit=true;break}}
       if(hit&&pr(r)>0){dot(r);return}
       placed.push(bx);pin(r);
@@ -197,7 +203,7 @@ function drawNow(){
 }
 function pin(r){
   var k=key(r),p=price(r),e=ease(r),a=avOf(r),sel=S.sel===k;
-  var badge=a?(a[0]===0?'<i class="full">滿</i>':'<i>剩'+a[0]+'</i>'):"";
+  var lv=lvOf(a),badge=!a?"":a[0]===0?'<i class="full">滿</i>':typeof a[0]==="number"?'<i>剩'+a[0]+'</i>':lv?'<i'+(LVC[lv]?' class="'+LVC[lv]+'"':"")+'>'+lv+'</i>':"";
   var cls="pp"+(p?"":" none")+(e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
   L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?"$"+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
 }
@@ -237,7 +243,8 @@ function renderCard(){
   var r=S.cur,c=$("#card");$("#goNear").hidden=!!r;if(!r){c.hidden=true;return}c.hidden=false;
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
-  var avl=a?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（官方即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>':"";
+  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
+    :'<div class="avl">🅿 空位：<b>'+lv+'</b> <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
@@ -272,10 +279,10 @@ function bestNear(){
     if(Math.abs(r[0]-o.lat)>0.012||Math.abs(r[1]-o.lng)>0.013)continue;
     var e=ease(r);if(e==="b"||(S.goodOnly&&e!=="g"))continue;
     var p=price(r);if(S.max<999&&(!p||p>S.max))continue;
-    var a=avOf(r);if(a&&a[0]===0)continue;
+    var a=avOf(r);if(a&&a[0]===0)continue;var nf=fullLv(a)===1?200:0;   /* 快滿：多算 200 公尺，排後面但不跳過 */
     var d=dist(o.lat,o.lng,r[0],r[1]);if(d>1200)continue;
     var src=X(r).src||r[9]||"",weak=e==="g"&&/只有/.test(src);   /* 根據只有 1 句的好停：證據多的先（12-15 問過 Muse、Duet） */
-    var s=d+(e==="g"?(weak?150:0):400)+(p?0:60);
+    var s=d+(e==="g"?(weak?150:0):400)+(p?0:60)+nf;
     if(s<bs){bs=s;best=r}
   }
   return best;
@@ -308,7 +315,7 @@ function merge(lots){
   });
 }
 function rank(rs){var o={g:0,o:1,u:1,b:2};return rs.slice().sort(function(a,b){var xa=X(a),xb=X(b),aa=avOf(a),ab=avOf(b);
-  return(o[ease(a)]-o[ease(b)])||((aa&&aa[0]===0?1:0)-(ab&&ab[0]===0?1:0))||((xa.neg?1:0)-(xb.neg?1:0))||((walk(a)-(xa.big?3:0))-(walk(b)-(xb.big?3:0)))||((price(a)||999)-(price(b)||999))||((xb.c||0)-(xa.c||0))})}
+  return(o[ease(a)]-o[ease(b)])||(fullLv(aa)-fullLv(ab))||((xa.neg?1:0)-(xb.neg?1:0))||((walk(a)-(xa.big?3:0))-(walk(b)-(xb.big?3:0)))||((price(a)||999)-(price(b)||999))||((xb.c||0)-(xa.c||0))})}
 function showDest(d){
   S.dest=d;if(destM)destM.remove();
   destM=L.marker([d.lat,d.lng],{icon:icon('<div class="dest">📍</div>'),zIndexOffset:2000,interactive:false}).addTo(TOPL);
