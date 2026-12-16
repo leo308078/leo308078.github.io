@@ -150,6 +150,7 @@ function isHol(){var d=new Date(),w=d.getDay(),k=d.getFullYear()+"-"+("0"+(d.get
 function two(r){var x=X(r),a=x.ph||r[3],b=x.phh||((!x.ph||x.ph===r[3])&&r.H)||0;return[a||0,b===a?0:b]}
 function setAll(d){(d.hdays||[]).forEach(function(k){HD[k]=1});(d.hsz||[]).forEach(function(i){if(d.rows[i])d.rows[i].Z=1});
   if(d.hol)d.rows.forEach(function(r,i){if(d.hol[i])r.H=d.hol[i]});
+  if(d.pn)Object.keys(d.pn).forEach(function(i){if(d.rows[i])d.rows[i].PN=d.pn[i]});      /* 價錢是誰說的、多久以前 */
   if(d.tot)d.rows.forEach(function(r,i){if(d.tot[i])r.T=d.tot[i]});   /* 總共幾格（12-16 Leo：「你看他還有顯示總車位數」） */
   ROWS=d.rows.concat(ROWS.filter(function(r){return r._s}));PK.rows=ROWS.length;LINES=d.lines||{};RL=[];
   ROWS.forEach(function(r){var l=LINES[r[6]];if(l)RL.push({r:r,l:l,b:L.latLngBounds([].concat.apply([],l))})})}
@@ -303,6 +304,7 @@ function money(r){var x=X(r),p=two(r),h=isHol();
     src=x.ph?(x.psrc==="官方"?"官方資料"+(x.po&&!p[1]?"："+esc(x.po):""):x.psrc==="業者官網"?"業者官網公告":"評論說"+(x.p?"：「"+esc(x.p)+"」":"")+"，不是官方價")
        :r[5]==="官"?"政府公開資料":r[5]==="業"?"業者官網公告":r[5]?"評論說，不是官方價":"公開資料",
     ab=x.ph?x.psrc!=="官方"&&x.psrc!=="業者官網":r[5]==="評";
+  var pn=x.ph?x.pn:r.PN;if(pn){src=esc(pn);ab=r[5]!=="看"}
   if(p[0]&&p[1])return'💰 '+(h?"平日 "+p[0]+" 元・<b>假日 "+p[1]+"</b> 元":"<b>平日 "+p[0]+"</b> 元・假日 "+p[1]+" 元")+'／每小時 <small>（今天算'+(h?"假日":"平日")+'；'+src+'）</small>';
   if(p[1])return'💰 假日每小時 <b>'+p[1]+'</b> 元 <small>（平日的價錢沒寫清楚；'+src+'）</small>';
   if(p[0])return'💰 每小時'+(ab?"約":"")+' <b>'+p[0]+'</b> 元 <small>（'+src+'）</small>';
@@ -395,7 +397,7 @@ function merge(lots){
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
     if(l.T&&!row.T)row.T=l.T;
-    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,phh:l.phh,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,avs:Date.now()/1000,id:l.id});
+    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,phh:l.phh,psrc:l.psrc,pn:l.pn,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,avs:Date.now()/1000,id:l.id});
     return row;
   });
 }
@@ -471,7 +473,7 @@ if(!TOK)status("這個網址少了密語，請從 LINE 秘書傳的連結打開"
 if(!ls("pk_view")&&navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")locate(true)}).catch(function(){});
 if(TOK){
   (window.caches?caches.open("park-data").then(function(c){return c.match("./__all.json")}).then(function(r){return r?r.json():null}).catch(function(){return null}):Promise.resolve(null))
-  .then(function(d){if(d&&d.pv!==3)d=null;                             /* 手機裡存的是舊規則的價錢（登記上限當成時價）→ 不用，直接抓新的 */
+  .then(function(d){if(d&&d.pv!==4)d=null;                             /* 手機裡存的是舊規則的價錢（登記上限當成時價）→ 不用，直接抓新的 */
     if(d&&d.rows&&!ROWS.length){setAll(d);draw()}                       /* 先用手機裡存的，馬上有圖釘；再到背景換新 */
     if(!d||!d.rows||Date.now()-d.t>3600e3)loadAll();else setTimeout(loadAll,5000)});
   setTimeout(function(){api("ping",{}).catch(function(){})},800);
