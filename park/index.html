@@ -109,6 +109,7 @@ details.lst summary{font-size:14px;color:var(--mute);cursor:pointer;padding:4px 
   </div>
   <section id="card" hidden></section>
 </div>
+<link rel="preconnect" href="https://wmts.nlsc.gov.tw" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
@@ -165,8 +166,12 @@ function loadAll(){if(!TOK)return;
 var view=ls("pk_view")||{c:[24.8066,120.9686],z:15};
 var M=L.map("map",{zoomControl:false,attributionControl:false}).setView(view.c,view.z);
 L.control.attribution({position:"topright",prefix:false}).addTo(M);
-var tl=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M),bad=0;
-tl.on("tileerror",function(){if(++bad===4){M.removeLayer(tl);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"}).addTo(M)}});
+/* 底圖（12-16 Leo：「地圖畫太慢了」）：國土測繪中心灰階電子地圖。台灣實測一個畫面 0.8 秒、360 KB；原本的 OpenStreetMap 1.2～2.3 秒、1 MB。
+   墊底那層用小兩級的圖放大（一個畫面只要 2～4 張），細的還沒到之前先有路網，不會整片空白。看過的圖磚由 sw.js 存在手機。 */
+var NLSC="https://wmts.nlsc.gov.tw/wmts/EMAP01/default/GoogleMapsCompatible/{z}/{y}/{x}",TO={maxZoom:19,crossOrigin:"anonymous",updateWhenIdle:false,updateWhenZooming:false};
+var under=L.tileLayer(NLSC,Object.assign({},TO,{tileSize:1024,zoomOffset:-2,minZoom:9,keepBuffer:1,zIndex:0,className:"under"})).addTo(M);
+var tl=L.tileLayer(NLSC,Object.assign({},TO,{keepBuffer:3,zIndex:1,attribution:"© 內政部國土測繪中心"})).addTo(M),bad=0;
+tl.on("tileerror",function(){if(++bad===6){M.removeLayer(tl);M.removeLayer(under);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(M)}});
 var LAY=L.layerGroup().addTo(M),TOPL=L.layerGroup().addTo(M);
 function icon(h){return L.divIcon({className:"",html:h,iconSize:[0,0],iconAnchor:[0,0]})}
 function visible(r){
@@ -180,7 +185,8 @@ var drawT=null;
 function draw(){clearTimeout(drawT);drawT=setTimeout(drawNow,30)}
 function drawNow(){
   var t=performance.now(),b=M.getBounds().pad(0.12),z=M.getZoom(),vis=[];
-  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];if(b.contains([r[0],r[1]])&&visible(r)&&(z>=16||!isRoad(r)||S.sel===key(r)))vis.push(r)}
+  var bs=b.getSouth(),bn=b.getNorth(),bw=b.getWest(),be=b.getEast();   /* 直接比數字，不要每一筆都建座標物件（1.9 萬筆，手機上差很多） */
+  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];if(r[0]>bs&&r[0]<bn&&r[1]>bw&&r[1]<be&&visible(r)&&(z>=16||!isRoad(r)||S.sel===key(r)))vis.push(r)}
   LAY.clearLayers();drawRoads(z,b);
   if(z<=14||(z===15&&vis.length>120)){            /* 拉遠：每 70 像素一格，數字圈；點了放大 */
     var cells={};
