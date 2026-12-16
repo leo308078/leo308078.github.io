@@ -47,7 +47,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 .pp.sel{border-color:var(--blue);background:#e8f0fe;transform:translate(-50%,calc(-100% - 6px)) scale(1.18)}.pp.sel::after{border-top-color:var(--blue)}
 .pp i{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--good);border-radius:6px;padding:0 4px;line-height:15px}
 .pp i.full{background:#dc2626}
-.pp.rd{border-color:#7c5cd6;color:#5b3fb8}.pp.rd::after{border-top-color:#7c5cd6}.pp.rd.sel{border-color:var(--blue);color:inherit}.dot.rd{background:#7c5cd6}.tag.rd{background:#ede9fe;color:#5b3fb8}
+.pp.rd{border-color:#7c5cd6;color:#5b3fb8}.pp.rd::after{border-top-color:#7c5cd6}.pp.rd.sel{border-color:var(--blue);color:inherit}.dot.rd{background:#7c5cd6;width:12px;height:12px;margin:-6px 0 0 -6px}.dot.rd::after{content:"";position:absolute;inset:-10px}
+.rav{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;background:#7c5cd6;color:#fff;font-size:11px;font-weight:800;line-height:17px;border-radius:9px;padding:0 6px;border:1.5px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.35)}.rav.full{background:#9aa3ad}.tag.rd{background:#ede9fe;color:#5b3fb8}
 .free{display:inline-block;background:#dcfce7;color:#15803d;border-radius:8px;padding:1px 8px;font-weight:700;font-size:13px;margin-left:6px}
 .pp i.mid{background:#f59e0b}.pp i.low{background:#dc2626}
 .dot{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#9aa3ad;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.35)}.dot.g{background:var(--good)}
@@ -195,6 +196,10 @@ function drawNow(){
     vis.sort(function(a,b){return pr(a)-pr(b)});
     var placed=[];
     vis.slice(0,400).forEach(function(r){
+      if(isRoad(r)&&S.sel!==key(r)){                /* 12-16 Leo：「路邊停車格不要直接在地圖顯示價格 我點下去才顯示」→ 有線的只留線、沒線的小紫點；放到最大且有即時的才寫「剩N」 */
+        if(LINES[r[6]])return;
+        if(z>=17&&avShow(avOf(r)))roadAv(r);else dot(r);
+        return}
       var pt=M.latLngToContainerPoint([r[0],r[1]]),p=price(r);
       var w=(p?String(p).length*8+24:22)+(avShow(avOf(r))?34:0),bx=[pt.x-w/2-2,pt.y-30,pt.x+w/2+2,pt.y-4];
       var hit=false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]){hit=true;break}}
@@ -219,6 +224,9 @@ function pin(r){
   var lv=lvOf(a),badge=!a?"":a[0]===0?'<i class="full">滿</i>':typeof a[0]==="number"?'<i>剩'+a[0]+'</i>':lv?'<i'+(LVC[lv]?' class="'+LVC[lv]+'"':"")+'>'+lv+'</i>':"";
   var cls="pp"+(p?"":" none")+(isRoad(r)?" rd":e==="g"?" g":e==="b"?" b":"")+(sel?" sel":"");
   L.marker([r[0],r[1]],{icon:icon('<div class="'+cls+'">'+(p?"$"+p:"P")+badge+'</div>'),zIndexOffset:sel?1000:(e==="g"?300:0)}).on("click",function(){open(r)}).addTo(LAY);
+}
+function roadAv(r){var a=avOf(r),lv=lvOf(a);
+  L.marker([r[0],r[1]],{icon:icon('<div class="rav'+(a[0]===0?" full":"")+'">'+(a[0]===0?"滿":lv||"剩"+a[0])+'</div>')}).on("click",function(){open(r)}).addTo(LAY);
 }
 function dot(r){
   L.marker([r[0],r[1]],{icon:icon('<div class="dot'+(isRoad(r)?" rd":ease(r)==="g"?" g":"")+'"></div>')}).on("click",function(){open(r)}).addTo(LAY);
