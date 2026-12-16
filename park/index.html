@@ -36,6 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 #cands .chip{background:#fff7e6}
 #status{display:inline-block;margin:6px 4px 0;font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.94);border-radius:10px;padding:3px 9px;box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:auto;max-width:calc(100% - 8px)}
 #status:empty{display:none}
+#upd{align-self:flex-end;width:max-content;margin:0 2px 6px auto;background:rgba(255,255,255,.94);color:#4b5563;font-size:11.5px;font-weight:700;line-height:20px;padding:0 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none}#upd[hidden]{display:none}#upd.bad{background:#d93025;color:#fff}
 .spin{display:inline-block;width:11px;height:11px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin:0 4px 0 6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* 圖釘：白泡泡寫價錢，綠框＝好停 */
@@ -102,6 +103,7 @@ details.lst summary{font-size:14px;color:var(--mute);cursor:pointer;padding:4px 
   <div id="status"></div>
 </div>
 <div id="bottom">
+  <div id="upd" hidden></div>
   <button id="goNear" type="button">🅿️ 找附近最推薦的</button>
   <div id="bar">
     <div id="price"><span>每小時</span><input id="pmax" type="range" min="20" max="130" step="10" value="130" aria-label="每小時最多幾元"><b id="pval">不限</b></div>
@@ -157,7 +159,9 @@ function key(r){return r[6]||(r[0].toFixed(5)+","+r[1].toFixed(5))}
 function X(r){return EXTRA[key(r)]||{}}
 function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
 function price(r){var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
-function avOf(r){var a=r[6]&&AV[r[6]];if(a)return a;var x=X(r);return x.av!=null?[x.av,x.tot,x.avt]:null}
+var AOK={},OLD=30*60;                              /* AOK：每個來源後端上次抓成功的時間（秒）；超過 30 分鐘的不顯示，寧可空著 */
+function avT(r,a){return(a&&a[5])||AOK[r[7]]||0}
+function avOf(r){var a=r[6]&&AV[r[6]];if(a)return Date.now()/1000-avT(r,a)<OLD?a:null;var x=X(r);return x.av!=null&&Date.now()/1000-x.avs<OLD?[x.av,x.tot,x.avt]:null}
 /* 12-16 /avail 每筆擴充成 [av,tot,at,lv,src]：av 可能是 null（業者只給大概），lv＝多／普通／快滿，src＝來源名；舊三格照舊 */
 var LVC={"多":"","普通":"mid","快滿":"low"};
 function lvOf(a){return a&&a[0]==null&&a[3]&&LVC.hasOwnProperty(a[3])?a[3]:null}
@@ -224,7 +228,7 @@ function drawNow(){
   PK.draw.push(Math.round(performance.now()-t));if(PK.draw.length>60)PK.draw.shift();
   if(!PK.firstPins&&vis.length)PK.firstPins=Math.round(performance.now()-T0);
   ls("pk_view",{c:[+M.getCenter().lat.toFixed(5),+M.getCenter().lng.toFixed(5)],z:z});
-  wantAvail(vis);
+  wantAvail(vis);stamp(vis);
 }
 function drawRoads(z,b){                              /* 路邊收費路段：紫色虛線（12-16 Leo 傳停車大聲公的截圖：「還有路邊停車格的資訊嗎」） */
   if(z<15)return;
@@ -252,13 +256,25 @@ var avA={},avD={},LIVE={Taipei:1,Taichung:1};      /* 有即時空位的縣市�
 (ls("pk_live")||[]).forEach(function(c){LIVE[c]=1});
 function wantAvail(vis){
   if(M.getZoom()<15||!TOK)return;
-  var now=Date.now(),c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]]&&now-(avA[r[7]]||0)>60000)c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
+  var now=Date.now(),c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]]&&now-(avA[r[7]]||0)>55000)c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
   cs.forEach(function(k){avA[k]=now});askAvail(cs,0);
 }
+var avFail=0;
+/* 12-16 Leo：「務必確認…剩餘停車位數量的更新是即時的」：以前開著不動就不會更新 → 每分鐘自己重抓；從別的 App 切回來馬上重抓 */
+function fresh(now){if(document.hidden||!ROWS.length)return;if(now)avA={};drawNow()}
+setInterval(function(){fresh(0)},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)fresh(1)});
+addEventListener("pageshow",function(e){if(e.persisted)fresh(1)});addEventListener("online",function(){fresh(1)});
+function hm(t){var d=new Date(t*1000);return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function stamp(vis){                                 /* 右下小字：畫面上的空位是幾點抓的（取最舊的那個來源） */
+  var e=$("#upd");if(avFail>=3){e.hidden=false;e.className="bad";e.textContent="空位更新不了，檢查一下網路";return}
+  if(!vis)return;var t=0;vis.forEach(function(r){var a=avOf(r);if(avShow(a)){var x=avT(r,a);if(x&&(!t||x<t))t=x}});
+  e.hidden=!t||M.getZoom()<15;e.className="";if(t)e.textContent="空位 "+hm(t)+" 更新"}
 function askAvail(cs,n){
   api("avail",{cities:cs.join(",")}).then(function(d){var lt=(d&&d.late)||[];cs.forEach(function(k){if(lt.indexOf(k)<0||n>=5)avD[k]=Date.now()});
-    if(d&&d.av){Object.assign(AV,d.av);draw()}if(S.cur)renderCard();
-    if(d&&d.late&&d.late.length&&n<5)setTimeout(function(){askAvail(d.late,n+1)},[3,5,10,20,30][n]*1000)}).catch(function(){cs.forEach(function(k){avA[k]=0})});
+    if(d&&d.av){if(d.ok)Object.keys(d.ok).forEach(function(k){AOK[k]=d.ok[k]});else cs.forEach(function(k){AOK[k]=Date.now()/1000});
+      Object.assign(AV,d.av);avFail=0;draw()}if(S.cur)renderCard();
+    if(d&&d.late&&d.late.length&&n<5)setTimeout(function(){askAvail(d.late,n+1)},[3,5,10,20,30][n]*1000)}).catch(function(){avFail++;cs.forEach(function(k){avA[k]=Date.now()-45000});if(avFail>=3)stamp()});
 }
 
 /* ---------- 卡片 ---------- */
@@ -289,8 +305,8 @@ function renderCard(){
   var r=S.cur,c=$("#card");$("#goNear").hidden=!!r;if(!r){c.hidden=true;return}c.hidden=false;
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
-  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位")+((a[1]||r.T)>=a[0]?"　總共 "+(a[1]||r.T)+" 位":"")+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
-    :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b>'+(r.T?"　總共 "+r.T+" 位":"")+' <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
+  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位")+((a[1]||r.T)>=a[0]?"　總共 "+(a[1]||r.T)+" 位":"")+' <small>（'+(src||"官方")+'即時，'+esc(a[2]||(avT(r,a)?hm(avT(r,a)):""))+'）</small></div>'
+    :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b>'+(r.T?"　總共 "+r.T+" 位":"")+' <small>（'+(src?src+" ":"")+'只給大概，'+esc(a[2]||(avT(r,a)?hm(avT(r,a)):""))+'）</small></div>';
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
     if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
@@ -366,7 +382,7 @@ function merge(lots){
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
     if(l.T&&!row.T)row.T=l.T;
-    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,phh:l.phh,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,id:l.id});
+    EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,phh:l.phh,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,avs:Date.now()/1000,id:l.id});
     return row;
   });
 }
