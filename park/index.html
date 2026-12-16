@@ -309,7 +309,7 @@ function renderCard(){
   var r=S.cur,c=$("#card");$("#goNear").hidden=!!r;if(!r){c.hidden=true;return}c.hidden=false;
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
-  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位")+((a[1]||r.T)>=a[0]?"　總共 "+(a[1]||r.T)+" 位":"")+' <small>（'+(src||"官方")+'即時，'+esc(a[2]||(avT(r,a)?hm(avT(r,a)):""))+'）</small></div>'
+  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位")+((a[1]||r.T)>=a[0]?"　總共 "+(a[1]||r.T)+" 位":"")+' <small>（'+(src||"官方")+'即時，'+esc(a[2]||(avT(r,a)?hm(avT(r,a)):""))+'）</small>'+(a[6]?'<br><small style="color:#a15c00">兩個來源不一樣：'+esc(a[6])+'，別太信</small>':"")+'</div>'
     :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b>'+(r.T?"　總共 "+r.T+" 位":"")+' <small>（'+(src?src+" ":"")+'只給大概，'+esc(a[2]||(avT(r,a)?hm(avT(r,a)):""))+'）</small></div>';
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
