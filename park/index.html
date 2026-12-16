@@ -142,7 +142,8 @@ function api(path,params,retried){
    EXTRA：搜尋、讀完評論才有的細節（理由、評論原句、走幾分…），用 key 對到那一列 */
 var ROWS=[],EXTRA={},AV={},S={dest:null,sel:null,cur:null,lots:[],seq:0,max:999,goodOnly:false};
 var LINES={},RL=[];                                /* 路邊路段的線：id → [[[緯,經],…],…]（新竹市、新竹縣） */
-function setAll(d){ROWS=d.rows.concat(ROWS.filter(function(r){return r._s}));PK.rows=ROWS.length;LINES=d.lines||{};RL=[];
+function setAll(d){if(d.tot)d.rows.forEach(function(r,i){if(d.tot[i])r.T=d.tot[i]});   /* 總共幾格（12-16 Leo：「你看他還有顯示總車位數」） */
+  ROWS=d.rows.concat(ROWS.filter(function(r){return r._s}));PK.rows=ROWS.length;LINES=d.lines||{};RL=[];
   ROWS.forEach(function(r){var l=LINES[r[6]];if(l)RL.push({r:r,l:l,b:L.latLngBounds([].concat.apply([],l))})})}
 function saveAll(d){try{localStorage.removeItem("pk_all")}catch(e){}
   if(window.caches)caches.open("park-data").then(function(c){return c.put("./__all.json",new Response(JSON.stringify(d),{headers:{"Content-Type":"application/json"}}))}).catch(function(){})}
@@ -158,7 +159,7 @@ function avShow(a){return!!a&&(typeof a[0]==="number"||!!lvOf(a))}          /* �
 function fullLv(a){return!a?0:a[0]===0?2:lvOf(a)==="快滿"?1:0}             /* 2＝滿、1＝快滿（排後面但不跳過）、0＝其他；null 不當 0 */
 function loadAll(){if(!TOK)return;
   if(!ROWS.length)status('<span class="spin"></span>第一次打開，載入全台停車場（約 2 秒）');
-  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
+  api("all",{}).then(function(d){if(d&&d.rows){saveAll({t:Date.now(),rows:d.rows,tot:d.tot,lines:d.lines,live:d.live});if(d.live){LIVE={};d.live.forEach(function(c){LIVE[c]=1});ls("pk_live",d.live)}
     setAll(d);draw();
     if(!S.dest&&/全台停車場/.test($("#status").textContent))status("")}}).catch(function(){if(!ROWS.length)status("連不到停車場資料，等 10 秒再打開一次")})}
 
@@ -279,19 +280,19 @@ function renderCard(){
   var r=S.cur,c=$("#card");$("#goNear").hidden=!!r;if(!r){c.hidden=true;return}c.hidden=false;
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
-  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
-    :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b> <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
+  var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位")+((a[1]||r.T)>=a[0]?"　總共 "+(a[1]||r.T)+" 位":"")+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
+    :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b>'+(r.T?"　總共 "+r.T+" 位":"")+' <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
   /* 12-16 沒東西可顯示時也講清楚：這間沒有即時來源／有來源但這次沒回報／還在讀 */
   if(!avl){var hasSrc=!!(r[6]&&LIVE[r[7]]);
     if(hasSrc&&!avD[r[7]]&&!avA[r[7]]&&TOK){avA[r[7]]=Date.now();askAvail([r[7]],0)}
-    avl='<div class="avl none">🅿️ '+(!hasSrc?"這裡沒有即時空位資料":avD[r[7]]?"這裡現在沒回報空位":"空位讀取中…")+'</div>';
+    avl='<div class="avl none">🅿️ '+(r.T?"總共 <b>"+r.T+"</b> "+(isRoad(r)?"格":"位")+"　":"")+(!hasSrc?(r.T?"剩幾位沒有資料":"這裡沒有即時空位資料"):avD[r[7]]?(r.T?"現在沒回報剩幾位":"這裡現在沒回報空位"):"空位讀取中…")+'</div>';
     /* 遠百官網自己有寫剩幾格，但擋程式抓 → 放一顆按鈕開過去看 */
     if(/遠百|遠東百貨/.test(r[2])){var fs=/竹北/.test(r[2])?"tw/72/MallInfo":/新竹/.test(r[2])?"tw/42/MallInfo":/高雄/.test(r[2])?"tw/51/MallInfo":"";
       avl+='<a style="display:block;margin:6px 0 10px;padding:9px 12px;border:1px solid #cfd6de;border-radius:12px;color:var(--blue);font-weight:700;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.feds.com.tw/'+fs+'">到遠百官網看現在剩幾格</a>'}}
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
-    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?"$"+p+"・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
+    return'<div class="it'+(l===r?" on":"")+'" data-i="'+i+'"><b>'+(i+1)+". "+esc(l[2])+'</b><span>'+(p?"$"+p+"・":"")+(l.T?l.T+" 位・":"")+LBL[ease(l)].replace("還不知道好不好停","？")+(S.dest?"・走 "+walk(l)+" 分":"")+'</span></div>'}).join("")+'</details>':"";
   c.innerHTML='<div class="top"><div class="nm">'+(idx>=0?(idx+1)+". ":"")+ esc(isRoad(r)?r[2].slice(3):r[2])+'</div><button class="x" type="button" id="cx" aria-label="關掉">✕</button></div>'+
     '<div class="meta"><span class="tag '+(isRoad(r)?"rd":e)+'">'+(isRoad(r)?"路邊停車格":LBL[e])+'</span>'+roadNow(r)+(w?"離目的地走路約 "+w+" 分":"")+(x.r?"・★"+x.r+"（"+x.c+" 則）":"")+(x.open?"・"+esc(x.open):"")+'</div>'+
     '<div class="money">'+money(r)+'</div>'+avl+
