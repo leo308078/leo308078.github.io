@@ -179,7 +179,7 @@ var drawT=null;
 function draw(){clearTimeout(drawT);drawT=setTimeout(drawNow,30)}
 function drawNow(){
   var t=performance.now(),b=M.getBounds().pad(0.12),z=M.getZoom(),vis=[];
-  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];if(b.contains([r[0],r[1]])&&visible(r)&&(z>=15||!isRoad(r)))vis.push(r)}
+  for(var i=0;i<ROWS.length;i++){var r=ROWS[i];if(b.contains([r[0],r[1]])&&visible(r)&&(z>=16||!isRoad(r)||S.sel===key(r)))vis.push(r)}
   LAY.clearLayers();drawRoads(z,b);
   if(z<=14||(z===15&&vis.length>120)){            /* 拉遠：每 70 像素一格，數字圈；點了放大 */
     var cells={};
