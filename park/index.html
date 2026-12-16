@@ -160,7 +160,9 @@ function X(r){return EXTRA[key(r)]||{}}
 function ease(r){var e=X(r).e;return e&&e!=="u"?e:r[4]}
 /* 限＝民營停車場跟政府登記的上限，不是現場收的錢（12-16 Leo：文昌停車場登記 200、現場 40）→ 圖釘寫「≤$200」 */
 function cap(r){var x=X(r);return x.ph?x.psrc==="登記上限":r[5]==="限"}
-function price(r){var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
+/* 參＝政府舊名單抄來的，高低都可能錯（量過只有 13～44% 對）→ 不上地圖，卡片註明是舊資料 */
+function old(r){var x=X(r);return x.ph?x.psrc==="舊資料":r[5]==="參"}
+function price(r){if(old(r))return 0;var p=two(r);return isHol()?p[1]||p[0]:p[0]}                  /* 地圖牌子、滑桿：今天適用的那個 */
 var STK={},AOK={},OLD=30*60;                              /* AOK：每個來源後端上次抓成功的時間（秒）；超過 30 分鐘的不顯示，寧可空著 */
 function avT(r,a){return(a&&a[5])||AOK[r[7]]||0}
 /* 剩的比政府登記的總車位還多 → 假的（俥亭新竹光復寫剩 500，市府登記只有 47 位） */
@@ -295,6 +297,7 @@ function placeHref(r){var h=X(r).href||"";if(isRoad(r))h="https://www.google.com
 function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
 function money(r){var x=X(r),p=two(r),h=isHol();
+  if(old(r)&&(p[0]||p[1]))return'💰 查不到現場價錢 <small>（舊資料寫每小時 '+(p[0]||p[1])+' 元，不一定準，看門口牌子）</small>';
   if(cap(r)&&(p[0]||p[1]))return'💰 查不到現場價錢 <small>（業者跟政府登記的上限是每小時 '+(p[0]||p[1])+' 元，現場多半比較便宜，看門口牌子）</small>';
   var
     src=x.ph?(x.psrc==="官方"?"官方資料"+(x.po&&!p[1]?"："+esc(x.po):""):x.psrc==="業者官網"?"業者官網公告":"評論說"+(x.p?"：「"+esc(x.p)+"」":"")+"，不是官方價")
@@ -387,7 +390,7 @@ function isRoad(r){return(r[2]||"").indexOf("路邊・")===0}
 var TOWER=/停車塔|機械|塔式|升降/;                     /* 巨城旁邊 Google 有一個「Big City 停車塔」：它的「難停」不能套到整個巨城 */
 function merge(lots){
   return lots.map(function(l){
-    var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?({"官方":"官","業者官網":"業","登記上限":"限"}[l.psrc]||"評"):"","",""],hit=null;
+    var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?({"官方":"官","業者官網":"業","登記上限":"限","舊資料":"參"}[l.psrc]||"評"):"","",""],hit=null;
     var bd=1e9;for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004&&!isRoad(y)&&!(TOWER.test(l.n)&&!TOWER.test(y[2]))){var dd=dist(y[0],y[1],r[0],r[1]);if(dd<bd){bd=dd;hit=y}}}   /* 挑最近的；路邊路段不是停車場，不拿來對 */
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
@@ -468,7 +471,7 @@ if(!TOK)status("這個網址少了密語，請從 LINE 秘書傳的連結打開"
 if(!ls("pk_view")&&navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")locate(true)}).catch(function(){});
 if(TOK){
   (window.caches?caches.open("park-data").then(function(c){return c.match("./__all.json")}).then(function(r){return r?r.json():null}).catch(function(){return null}):Promise.resolve(null))
-  .then(function(d){if(d&&d.pv!==2)d=null;                             /* 手機裡存的是舊規則的價錢（登記上限當成時價）→ 不用，直接抓新的 */
+  .then(function(d){if(d&&d.pv!==3)d=null;                             /* 手機裡存的是舊規則的價錢（登記上限當成時價）→ 不用，直接抓新的 */
     if(d&&d.rows&&!ROWS.length){setAll(d);draw()}                       /* 先用手機裡存的，馬上有圖釘；再到背景換新 */
     if(!d||!d.rows||Date.now()-d.t>3600e3)loadAll();else setTimeout(loadAll,5000)});
   setTimeout(function(){api("ping",{}).catch(function(){})},800);
