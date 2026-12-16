@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;color:var(--in
 .tag.g{background:#dcfce7;color:#15803d}.tag.o,.tag.u{background:#fef3c7;color:#a16207}.tag.b{background:#eceae5;color:#6b7280}
 .meta{color:var(--mute);font-size:13.5px;margin:6px 0 0}
 .money{margin:8px 0 0;font-size:15px}.money b{font-size:20px}.money small,.why small{color:var(--mute);font-size:12.5px}
-.avl{margin:6px 0 0;font-size:15px;color:var(--good)}.avl b{font-size:19px}.avl.full{color:#b91c1c}.avl small{color:var(--mute);font-size:12.5px}
+.avl{margin:6px 0 0;font-size:15px;color:var(--good)}.avl b{font-size:19px}.avl.full,.avl.low{color:#b91c1c}.avl.mid{color:#b45309}.avl small{color:var(--mute);font-size:12.5px}
 .why{margin:6px 0 0;font-size:14px}
 .qt{margin:5px 0 0;font-size:13.5px;color:#374151;background:#f8f7f3;border-left:3px solid var(--line);padding:5px 8px;border-radius:0 8px 8px 0}
 .nav{display:flex;align-items:center;justify-content:center;margin-top:11px;background:var(--blue);color:#fff;text-decoration:none;font-size:18px;font-weight:800;border-radius:14px;min-height:54px;-webkit-tap-highlight-color:transparent}
@@ -212,14 +212,17 @@ function dot(r){
 }
 M.on("moveend",draw);
 
-/* ---------- 即時空位：放大到 15 以上、畫面上有台北／桃園／台中的停車場才問（一分鐘最多一次） ---------- */
-var avT=0,LIVE={Taipei:1,Taoyuan:1,Taichung:1};      /* 有即時空位的縣市／來源：後端 /all 給的清單為準（12-16 起會越接越多） */
+/* ---------- 即時空位：放大到 15 以上、畫面上有「有即時的來源」才問；每個來源一分鐘最多問一次（拖到別的縣市馬上問新的） ---------- */
+var avA={},LIVE={Taipei:1,Taichung:1};      /* 有即時空位的縣市／來源：後端 /all 給的清單為準（12-16 起會越接越多） */
 (ls("pk_live")||[]).forEach(function(c){LIVE[c]=1});
 function wantAvail(vis){
-  if(M.getZoom()<15||Date.now()-avT<60000||!TOK)return;
-  var c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]])c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
-  avT=Date.now();
-  api("avail",{cities:cs.join(",")}).then(function(d){if(d&&d.av){Object.assign(AV,d.av);draw();if(S.cur)renderCard()}}).catch(function(){});
+  if(M.getZoom()<15||!TOK)return;
+  var now=Date.now(),c={};vis.forEach(function(r){if(r[6]&&LIVE[r[7]]&&now-(avA[r[7]]||0)>60000)c[r[7]]=1});var cs=Object.keys(c);if(!cs.length)return;
+  cs.forEach(function(k){avA[k]=now});askAvail(cs,0);
+}
+function askAvail(cs,n){
+  api("avail",{cities:cs.join(",")}).then(function(d){if(d&&d.av){Object.assign(AV,d.av);draw();if(S.cur)renderCard()}
+    if(d&&d.late&&d.late.length&&n<5)setTimeout(function(){askAvail(d.late,n+1)},[3,5,10,20,30][n]*1000)}).catch(function(){cs.forEach(function(k){avA[k]=0})});
 }
 
 /* ---------- 卡片 ---------- */
@@ -227,7 +230,7 @@ var LBL={g:"好停",o:"普通",u:"還不知道好不好停",b:"難停"};
 function navHref(la,ln){var d=la+","+ln;
   return IOS?"comgooglemapsurl://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"
             :"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"}
-function placeHref(r){var h=X(r).href||"";if(!h)h="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[2]);
+function placeHref(r){var h=X(r).href||"";if(isRoad(r))h="https://www.google.com/maps/search/?api=1&query="+r[0]+","+r[1];if(!h)h="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[2]);
   var bare=h.replace(/^https?:\/\//,"");return IOS?"comgooglemapsurl://"+bare:h}
 function dist(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function walk(r){var x=X(r);if(x.w)return x.w;return S.dest?Math.max(1,Math.ceil(dist(S.dest.lat,S.dest.lng,r[0],r[1])*1.25/75)):0}
@@ -244,7 +247,7 @@ function renderCard(){
   var x=X(r),e=ease(r),a=avOf(r),w=walk(r);
   if(!x.why&&r[8])x={why:r[8],src:r[9],q:r[10]?[r[10]]:[],w:x.w,r:x.r,c:x.c,open:x.open};   /* 全部資料帶來的判斷理由（沒搜過也看得到為什麼） */
   var lv=lvOf(a),src=a&&a[4]?esc(a[4]):"",avl=!avShow(a)?"":typeof a[0]==="number"?'<div class="avl'+(a[0]===0?" full":"")+'">🅿️ '+(a[0]===0?"<b>滿了</b>":"剩 <b>"+a[0]+"</b> 位"+(a[1]?"／"+a[1]:""))+' <small>（'+(src||"官方")+'即時'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>'
-    :'<div class="avl">🅿 空位：<b>'+lv+'</b> <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
+    :'<div class="avl '+LVC[lv]+'">🅿️ 空位：<b>'+lv+'</b> <small>（'+(src?src+" ":"")+'只給大概'+(a[2]?"，"+esc(a[2]):"")+'）</small></div>';
   var q=(x.q||[]).slice(0,2).map(function(s){return'<div class="qt">「'+esc(s)+'」</div>'}).join("");
   var idx=S.lots.indexOf(r);
   var list=S.lots.length?'<details class="lst"><summary>附近 '+S.lots.length+' 間（好停的排前面）</summary>'+S.lots.slice(0,15).map(function(l,i){var p=price(l);
@@ -254,7 +257,7 @@ function renderCard(){
     '<div class="money">'+money(r)+'</div>'+avl+
     (x.why?'<div class="why">'+esc(x.why)+(x.src?' <small>— 根據：'+esc(x.src)+'</small>':"")+'</div>':"")+q+
     '<a class="nav" data-app href="'+navHref(r[0],r[1])+'">🚗 導航到這裡</a>'+
-    '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個</button>':"")+'<a class="btn" data-app href="'+esc(placeHref(r))+'">看評論、照片</a></div><div id="miss" hidden></div>'+list;
+    '<div class="row2">'+(S.lots.length>1?'<button class="btn" type="button" id="next">換一個</button>':"")+'<a class="btn" data-app href="'+esc(placeHref(r))+'">'+(isRoad(r)?"看 Google 地圖":"看評論、照片")+'</a></div><div id="miss" hidden></div>'+list;
   $("#cx").onclick=function(){S.sel=null;S.cur=null;c.hidden=true;$("#goNear").hidden=false;draw()};
   var n=$("#next");if(n)n.onclick=function(){var nx=S.lots[(Math.max(idx,-1)+1)%S.lots.length];open(nx);M.panTo([nx[0],nx[1]])};
   c.querySelectorAll(".it").forEach(function(it){it.onclick=function(){var l=S.lots[+it.dataset.i];open(l);M.panTo([l[0],l[1]]);c.scrollTop=0}});
@@ -304,10 +307,11 @@ $("#goodOnly").onclick=function(){S.goodOnly=!S.goodOnly;this.classList.toggle("
 var destM=null;
 function status(h){$("#status").innerHTML=h}
 var EMAP={good:"g",ok:"o",bad:"b",unk:"u"};
+function isRoad(r){return(r[2]||"").indexOf("路邊・")===0}
 function merge(lots){
   return lots.map(function(l){
     var r=[l.la,l.ln,l.n,l.ph||0,EMAP[l.e]||"u",l.ph?(l.psrc==="官方"?"官":"評"):"","",""],hit=null;
-    for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004){hit=y;break}}
+    var bd=1e9;for(var i=0;i<ROWS.length;i++){var y=ROWS[i];if(Math.abs(y[0]-r[0])<0.0004&&Math.abs(y[1]-r[1])<0.0004&&!isRoad(y)){var dd=dist(y[0],y[1],r[0],r[1]);if(dd<bd){bd=dd;hit=y}}}   /* 挑最近的；路邊路段不是停車場，不拿來對 */
     if(!hit){r._s=1;ROWS.push(r)}
     var row=hit||r,old=EXTRA[key(row)]||{};
     EXTRA[key(row)]=Object.assign(old,{e:r[4],ph:l.ph,psrc:l.psrc,po:l.po,p:l.p,why:l.why,src:l.src,q:l.q,r:l.r,c:l.c,w:l.w,neg:l.neg,big:l.big,href:l.href,open:l.open,av:l.av,tot:l.tot,avt:l.avt,id:l.id});
