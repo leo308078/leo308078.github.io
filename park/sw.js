@@ -1,5 +1,5 @@
 /* 停車小工具：頁面和 Leaflet 存在手機上，下次打開不用等網路（頁面先用存的、背景抓新的，下次打開就是新的） */
-var C = "park-v8";   /* 改版就改這個號碼：新的裝好會把開著的頁面直接換成新版 */
+var C = "park-v9";   /* 改版就改這個號碼：新的裝好會把開著的頁面直接換成新版 */
 var SHELL = ["./", "./index.html", "./icon.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"];
@@ -9,7 +9,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   var upgraded = false;
   e.waitUntil(caches.keys().then(function (ks) {
-    var old = ks.filter(function (k) { return k !== C; });
+    var old = ks.filter(function (k) { return k !== C && /^park-v/.test(k); });   /* 只清自己的舊版；park-data 和別的頁（旅遊書…）不動 */
     upgraded = old.length > 0;
     return Promise.all(old.map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }).then(function () {
