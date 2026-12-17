@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
 <name>曼谷獨旅 2027</name>
-<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・船麵街 ➜ 睡 2 小時半 ➜ Gaysorn 拜拜 ➜ 對面 CentralWorld ➜ 王權大樓夜景</name>
+<Folder><name>Day1 1/2 (六) 桃園 ➜ 曼谷・船麵街 ➜ 睡 2 小時 ➜ Gaysorn 拜拜 ➜ 對面 CentralWorld ➜ 王權大樓夜景</name>
 <Placemark><name>📍 桃園機場 T1</name><description>https://maps.google.com/?cid=9944516550051206950</description><Point><coordinates>121.237503,25.081425,0</coordinates></Point></Placemark>
 <Placemark><name>📍 蘇凡納布機場</name><description>https://maps.google.com/?cid=1300723721569663495</description><Point><coordinates>100.746869,13.681897,0</coordinates></Point></Placemark>
-<Placemark><name>🏨 Vib Sanam Pao</name><description>https://maps.google.com/?cid=15451488501613447570</description><Point><coordinates>100.542048,13.773045,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Ruathong 船麵</name><description>https://maps.google.com/?cid=10102067303692698210</description><Point><coordinates>100.539445,13.765805,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 勝利紀念碑站</name><description>https://maps.google.com/?cid=6847082686519754253</description><Point><coordinates>100.537085,13.762793,0</coordinates></Point></Placemark>
-<Placemark><name>☕ Coffee Smitr</name><description>https://maps.google.com/?cid=8885224021845682233</description><Point><coordinates>100.542387,13.772724,0</coordinates></Point></Placemark>
+<Placemark><name>🏨 德維飯店</name><description>https://maps.google.com/?cid=17456929014536568951</description><Point><coordinates>100.524148,13.752973,0</coordinates></Point></Placemark>
+<Placemark><name>☕ The Baking Bureau</name><description>https://maps.google.com/?cid=14710732904281237826</description><Point><coordinates>100.525940,13.754822,0</coordinates></Point></Placemark>
 <Placemark><name>📍 吉祥天女神壇</name><description>https://maps.google.com/?cid=17856267111585387664</description><Point><coordinates>100.540571,13.744769,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Gaysorn Tower</name><description>https://maps.google.com/?cid=1951409961357151297</description><Point><coordinates>100.540863,13.745994,0</coordinates></Point></Placemark>
 <Placemark><name>📍 四面佛</name><description>https://maps.google.com/?cid=3529163743388898900</description><Point><coordinates>100.540455,13.744344,0</coordinates></Point></Placemark>
@@ -15,10 +15,10 @@
 <Placemark><name>🍴 桌金海南雞飯 CentralWorld</name><description>https://maps.google.com/?cid=1172668182946033762</description><Point><coordinates>100.539829,13.746645,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Chong Nonsi 站</name><description>https://maps.google.com/?cid=8871516445952522738</description><Point><coordinates>100.529430,13.723730,0</coordinates></Point></Placemark>
 <Placemark><name>📍 Mahanakhon 天空步道</name><description>https://maps.google.com/?cid=15044875529869966785</description><Point><coordinates>100.528477,13.724011,0</coordinates></Point></Placemark>
-<Placemark><name>🍴 7-11 飯店旁</name><description>https://maps.google.com/?cid=16617082688246752108</description><Point><coordinates>100.542210,13.773471,0</coordinates></Point></Placemark>
+<Placemark><name>🍴 7-11 飯店旁</name><description>https://maps.google.com/?cid=16272047057937064873</description><Point><coordinates>100.526197,13.752688,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day2 1/3 (日) 週末市集 ➜ Ari 泰北咖哩麵、咖啡 ➜ Terminal 21 ➜ 嘟嘟車小吃團</name>
-<Placemark><name>📍 Sanam Pao 站</name><description>https://maps.google.com/?cid=16029831715970305910</description><Point><coordinates>100.542103,13.772642,0</coordinates></Point></Placemark>
+<Placemark><name>📍 Ratchathewi 站</name><description>https://maps.google.com/?cid=6591505095073387898</description><Point><coordinates>100.531577,13.751988,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Kokodrip 洽圖洽</name><description>https://maps.google.com/?cid=10284526088063968408</description><Point><coordinates>100.551637,13.802336,0</coordinates></Point></Placemark>
 <Placemark><name>📍 洽圖洽鐘塔</name><description>https://maps.google.com/?cid=8798216334177976021</description><Point><coordinates>100.550866,13.799928,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ 洽圖洽 2～4 區</name><description>https://www.google.com/maps/search/?api=1&amp;query=13.798134%2C100.550488</description><Point><coordinates>100.550488,13.798134,0</coordinates></Point></Placemark>
@@ -33,8 +33,7 @@
 <Placemark><name>🍴 Banthat Thong 美食街</name><description>https://maps.google.com/?cid=8902780446651406030</description><Point><coordinates>100.523392,13.745412,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day3 1/4 (一) 大皇宮 ➜ 臥佛寺 ➜ 鄭王廟 ➜ ICONSIAM ➜ 晚餐船</name>
-<Placemark><name>☕ Good mood Cafe</name><description>https://maps.google.com/?cid=9285268815458809364</description><Point><coordinates>100.542576,13.773109,0</coordinates></Point></Placemark>
-<Placemark><name>📍 Sanam Chai 站</name><description>https://maps.google.com/?cid=10041345488708352654</description><Point><coordinates>100.494661,13.743864,0</coordinates></Point></Placemark>
+<Placemark><name>☕ Cafe au Lait</name><description>https://maps.google.com/?cid=16281770344480638438</description><Point><coordinates>100.525959,13.754899,0</coordinates></Point></Placemark>
 <Placemark><name>📍 大皇宮</name><description>https://maps.google.com/?cid=3056950040631135297</description><Point><coordinates>100.491576,13.749856,0</coordinates></Point></Placemark>
 <Placemark><name>📍 臥佛寺</name><description>https://maps.google.com/?cid=9076048512320389678</description><Point><coordinates>100.492773,13.746424,0</coordinates></Point></Placemark>
 <Placemark><name>🍴 Eat Sight Story Deck</name><description>https://maps.google.com/?cid=3776258207033326526</description><Point><coordinates>100.490952,13.745267,0</coordinates></Point></Placemark>
@@ -76,7 +75,7 @@
 <Placemark><name>🍴 Lebua 頂樓酒吧</name><description>https://maps.google.com/?cid=6421553283667762893</description><Point><coordinates>100.516881,13.721423,0</coordinates></Point></Placemark>
 </Folder>
 <Folder><name>Day5 1/6 (三) 泰奶可頌 ➜ Siam 三間順便逛 ➜ EmSphere 逛街吃打拋豬 ➜ 半夜飛回家</name>
-<Placemark><name>🏨 Vib Sanam Pao</name><description>https://maps.google.com/?cid=15451488501613447570</description><Point><coordinates>100.542048,13.773045,0</coordinates></Point></Placemark>
+<Placemark><name>🏨 德維飯店</name><description>https://maps.google.com/?cid=17456929014536568951</description><Point><coordinates>100.524148,13.752973,0</coordinates></Point></Placemark>
 <Placemark><name>☕ Factory Coffee</name><description>https://maps.google.com/?cid=2821489783822483826</description><Point><coordinates>100.534614,13.756930,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ O.D.S. 文創選物</name><description>https://maps.google.com/?cid=4871569217307895145</description><Point><coordinates>100.531469,13.746329,0</coordinates></Point></Placemark>
 <Placemark><name>🛍️ Siam Discovery</name><description>https://maps.google.com/?cid=1826683215596908818</description><Point><coordinates>100.531345,13.746829,0</coordinates></Point></Placemark>

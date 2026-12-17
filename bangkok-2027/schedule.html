@@ -1,21 +1,91 @@
-<!DOCTYPE html><html lang="zh-TW"><head>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="book-version" content="a837b10666"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>曼谷行 行程表</title><style>
-body{margin:0;font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f6f4ee;color:#2b2a26;line-height:1.65}
-.w{max-width:760px;margin:0 auto;padding:14px 16px 40px}h1{font-size:20px;color:#3f5f45}h2{font-size:16px;color:#3f5f45;margin:22px 0 6px}
-.card{background:#fff;border:1px solid #e2ddcf;border-radius:12px;padding:10px 14px;margin:8px 0}
-li{margin:3px 0;font-size:14.5px}.r{color:#a33a2e;font-weight:700}.y{color:#8a5a14}small{color:#6b675c}
-.ptbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e2ddcf}.ptbl{border-collapse:collapse;font-size:12.5px;min-width:760px;width:100%}
-.ptbl th,.ptbl td{border:1px solid #ebe7db;padding:6px 7px;vertical-align:top}.ptbl thead th{background:#3f5f45;color:#fff}
-.ptbl th.rl{background:#2f4733;color:#fff;white-space:nowrap}.ptbl td{background:#fdfcf8}.ptbl .st{color:#c0453f;font-weight:800}
-</style></head><body><div class="w"><h1>📅 曼谷獨旅・一眼行程表</h1><div class="ptbl-wrap"><table class="ptbl">
-<thead><tr><th class="rl">　</th><th>上午</th><th>午餐</th><th>下午</th><th>晚上</th></tr></thead>
-<tbody>
-<tr><th class="rl">D1<br>1/2 六</th><td>07:00 飛曼谷</td><td><span class="st">船麵街</span></td><td><span class="st">回飯店睡到 16:15</span></td><td>Gaysorn 拜拜・<span class="st">對面 CentralWorld 看雪、海南雞飯</span>・<span class="st">王權大樓夜景 21:30</span></td></tr>
-<tr><th class="rl">D2<br>1/3 日</th><td><span class="st">洽圖洽市集</span></td><td>Ongtong 泰北咖哩麵</td><td><span class="st">Café Amazon 旗艦店</span>・<span class="st">Terminal 21</span></td><td><span class="st">嘟嘟車小吃團 18:00</span></td></tr>
-<tr><th class="rl">D3<br>1/4 一</th><td><span class="st">大皇宮</span>・臥佛寺</td><td>河邊露台 Eat Sight Story</td><td><span class="st">鄭王廟</span>・船・<span class="st">ICONSIAM</span></td><td><span class="st">晚餐船，18:00 報到</span></td></tr>
-<tr><th class="rl">D4<br>1/5 二</th><td>泰式按摩（選配）</td><td><span class="st">Central Park 百貨：米其林小吃</span></td><td>Central Park 屋頂花園・糖絲拿鐵・<span class="st">嵩越路</span></td><td>粿卷湯・<span class="st">泰拳 19:00</span>・<span class="st">考山路</span></td></tr>
-<tr><th class="rl">D5<br>1/6 三</th><td>泰奶可頌・Siam Discovery・Center</td><td>船麵（Siam Paragon G 樓）</td><td>Siam Paragon・<span class="st">EmSphere 16:15 起</span></td><td><span class="st">EmSphere 打拋豬飯，到 21:10</span>・22:30 去機場・1/7 02:35 起飛</td></tr>
-</tbody></table></div>
-<small class="muted">紅字＝當天重點。橫向可滑。</small></div></body></html>
+<meta name="book-version" content="a8660e069a">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f4ee">
+<title>私人頁面</title>
+<style>
+/* 解鎖頁也用旅遊書的米白淺色底，手機深色模式也一樣（2026-10-25 Leo：「我不想要深色底」） */
+:root{--bg:#f6f4ee;--card:#ffffff;--ink:#2b2a26;--muted:#6b675c;--acc:#3f5f45;--err:#b83a26;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px}
+form{width:100%;max-width:340px;background:var(--card);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+h1{margin:0;font-size:20px}
+p{margin:0;color:var(--muted);font-size:14px}
+input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--muted);background:transparent;color:var(--ink);width:100%}
+button{font:inherit;font-size:18px;font-weight:700;padding:12px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button[disabled]{opacity:.6}
+.err{color:var(--err);font-weight:700;min-height:1.2em}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on" hidden>
+  <h1>請輸入密碼</h1>
+  <p>輸入一次就好，這個網站的其他頁面之後都不用再打。</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" required>
+  <button id="go" type="submit">打開</button>
+  <p class="err" id="err" role="alert"></p>
+</form>
+<noscript>這一頁需要開啟 JavaScript 才能打開。</noscript>
+<script>
+(function(){
+  var S={salt:"BvdM5OszpmYkYoem4xhiKA==",it:310000,data:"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"};
+  var KEYNAME="tsite-key";
+  var form=document.getElementById("f"), pw=document.getElementById("pw"), go=document.getElementById("go"), err=document.getElementById("err");
+  function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+  function tob64(buf){var u=new Uint8Array(buf),s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+  function getStored(){try{return localStorage.getItem(KEYNAME);}catch(e){return null;}}
+  function setStored(v){try{localStorage.setItem(KEYNAME,v);}catch(e){}}
+  function delStored(){try{localStorage.removeItem(KEYNAME);}catch(e){}}
+  function decryptWith(raw){
+    var all=b64(S.data), iv=all.slice(0,12), ct=all.slice(12);
+    return crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]).then(function(k){
+      return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},k,ct);
+    }).then(function(pt){return new TextDecoder().decode(pt);});
+  }
+  // 等解鎖頁自己載完才換：還在解析時呼叫 document.open 會被瀏覽器略過，內容會被「接」在解鎖頁後面（2026-10-25 實測踩到）
+  function show(html){
+    function go(){setTimeout(function(){document.open();document.write(html);document.close();},0);}
+    if(document.readyState==="complete")go(); else window.addEventListener("load",go,{once:true});
+  }
+  function ask(msg){form.hidden=false;err.textContent=msg||"";setTimeout(function(){try{pw.focus();}catch(e){}},50);}
+  if(!window.crypto||!crypto.subtle){ask("這個瀏覽器不能解密（要用 https 打開，或換 Safari／Chrome）");go.disabled=true;return;}
+  var saved=getStored();
+  if(saved){
+    decryptWith(b64(saved)).then(show).catch(function(){delStored();ask("");});
+  }else ask("");
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var p=pw.value; if(!p)return;
+    go.disabled=true; go.textContent="解開中…"; err.textContent="";
+    crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]).then(function(base){
+      return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:b64(S.salt),iterations:S.it},base,256);
+    }).then(function(bits){
+      return decryptWith(new Uint8Array(bits)).then(function(html){setStored(tob64(bits));show(html);});
+    }).catch(function(){
+      go.disabled=false; go.textContent="打開"; err.textContent="密碼不對，再試一次"; pw.select();
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function checkUpdate(){
+    var m=document.querySelector('meta[name="book-version"]');
+    if(!m||location.protocol==="file:")return;
+    fetch("schedule-lock.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(v){
+      v=(v||"").trim(); if(!v||v===m.content)return;
+      var q=new URLSearchParams(location.search); if(q.get("v")===v)return;
+      q.set("v",v); location.replace(location.pathname+"?"+q.toString()+location.hash);
+    }).catch(function(){});
+  }
+  window.addEventListener("load",checkUpdate);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkUpdate();});
+})();
+</script>
+</body>
+</html>
